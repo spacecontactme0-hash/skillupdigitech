@@ -17,6 +17,7 @@ const PUBLIC_PREFIXES = [
   "/verify-otp",
   "/forgot-password",
   "/reset-password",
+  "/admissions",
   "/api/auth",
 ]
 

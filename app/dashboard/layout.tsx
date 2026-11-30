@@ -28,6 +28,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [mounted, setMounted] = useState(false)
   const [checkingSession, setCheckingSession] = useState(false)
   const [sessionChecked, setSessionChecked] = useState(false)
+  const [admissionChecking, setAdmissionChecking] = useState(false)
+  const [isAdmitted, setIsAdmitted] = useState(false)
 
   useEffect(() => {
     setMounted(true)
@@ -43,6 +45,26 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       setSessionChecked(true)
       if (user.role !== "student") {
         router.replace(getRoleHomePath(user.role))
+        return
+      }
+
+      // Check admission gate for student
+      if (!isAdmitted && !admissionChecking) {
+        setAdmissionChecking(true)
+        fetch("/api/admissions/status", { credentials: "include" })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((admData) => {
+            setAdmissionChecking(false)
+            if (admData?.isAdmitted) {
+              setIsAdmitted(true)
+            } else {
+              router.replace("/admissions/status")
+            }
+          })
+          .catch(() => {
+            setAdmissionChecking(false)
+            router.replace("/admissions/status")
+          })
       }
       return
     }
@@ -81,15 +103,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return () => {
       cancelled = true
     }
-  }, [mounted, user, hydrated, sessionChecked, pathname, router, logoutGuard, setAuth])
+  }, [mounted, user, hydrated, sessionChecked, isAdmitted, admissionChecking, pathname, router, logoutGuard, setAuth])
 
-  if (!mounted || !hydrated || checkingSession || !user || user.role !== "student") {
+  if (!mounted || !hydrated || checkingSession || admissionChecking || !user || user.role !== "student" || !isAdmitted) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F8FAFB] p-6">
         {mounted ? (
-          <MotifLoadingState label="Loading your student workspace..." />
+          <MotifLoadingState label="Verifying student admission workspace..." />
         ) : (
-          <p className="text-sm font-medium text-muted-foreground">Loading your student workspace...</p>
+          <p className="text-sm font-medium text-muted-foreground">Verifying student admission workspace...</p>
         )}
       </div>
     )

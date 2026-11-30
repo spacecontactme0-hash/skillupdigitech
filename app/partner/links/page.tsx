@@ -2,7 +2,8 @@
 
 import type React from "react"
 import { useEffect, useState } from "react"
-import { Copy, Link2, Loader2, Plus, Share2 } from "lucide-react"
+import Link from "next/link"
+import { ArrowLeft, Copy, Link2, Loader2, Plus, Share2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -106,18 +107,49 @@ export default function PartnerLinksPage() {
   }
 
   return (
-    <div className="space-y-6 p-4 md:p-8">
-      <Card className="border-[#E8E3F5]">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg text-[#150C33]">
+    <div className="mx-auto max-w-7xl space-y-6 sm:space-y-8 p-4 md:p-6 lg:p-8">
+      {/* Subpage Governance Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border/60 pb-6">
+        <div>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/partner"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Partner Overview
+            </Link>
+            <span className="text-muted-foreground/40">•</span>
+            <Badge variant="lavender" className="text-[11px] font-semibold uppercase tracking-wider">
+              Campaign Attributions
+            </Badge>
+          </div>
+          <h1 className="mt-2 font-display text-2xl font-extrabold text-[#231651] tracking-tight sm:text-3xl">
+            Referral &amp; Campaign Links
+          </h1>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            Generate custom tagged tracking links for WhatsApp broadcasts, campus flyers, and digital channels. 60-day
+            first-touch attribution automatically applies.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Badge variant="mint" className="text-xs font-semibold px-3 py-1">
+            {links.filter((l) => l.isActive).length} Active Links
+          </Badge>
+        </div>
+      </div>
+
+      <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+        <CardHeader className="border-b pb-4">
+          <CardTitle className="flex items-center gap-2 font-display text-lg text-[#150C33]">
             <Plus className="h-5 w-5 text-[#613399]" />
             Create Campaign Tracking Link
           </CardTitle>
           <CardDescription>
-            Generate dedicated links for WhatsApp broadcasts, campus flyers, or specific social campaigns.
+            Generate dedicated links with custom slugs for specific social media, student campus drives, or events.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-5">
           <form onSubmit={handleCreate} className="grid gap-4 sm:grid-cols-3 sm:items-end">
             <div className="space-y-2">
               <Label htmlFor="cmpName">Campaign Name</Label>
@@ -126,29 +158,31 @@ export default function PartnerLinksPage() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Enugu Campus Q1"
+                placeholder="e.g. Enugu Campus Q1 Promo"
+                className="h-11 rounded-xl border-border"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="utmCampaign">Campaign Slug</Label>
+              <Label htmlFor="utmCampaign">Campaign Slug (UTM)</Label>
               <Input
                 id="utmCampaign"
                 required
                 value={utmCampaign}
                 onChange={(e) => setUtmCampaign(e.target.value)}
                 placeholder="e.g. enugu-campus-q1"
+                className="h-11 rounded-xl border-border"
               />
             </div>
-            <Button type="submit" variant="cta" disabled={creating}>
+            <Button type="submit" variant="cta" disabled={creating} className="min-h-11 rounded-xl">
               {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : "Generate Campaign Link"}
             </Button>
           </form>
         </CardContent>
       </Card>
 
-      <Card className="border-[#E8E3F5]">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg text-[#150C33]">
+      <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)] overflow-hidden">
+        <CardHeader className="border-b pb-4">
+          <CardTitle className="flex items-center gap-2 font-display text-lg text-[#150C33]">
             <Link2 className="h-5 w-5 text-[#613399]" />
             Your Referral Links ({links.length})
           </CardTitle>

@@ -6,9 +6,11 @@ export const loginSchema = z.object({
   password: z.string().min(6, "Password must be at least 6 characters"),
 })
 
-const registerBaseSchema = z.object({
+const registerBaseFields = z.object({
   registrationType: z.literal("online").default("online"),
-  name: z.string().min(2, "Name must be at least 2 characters"),
+  name: z.string().optional(),
+  firstName: z.string().trim().min(2, "First name must be at least 2 characters").optional(),
+  lastName: z.string().trim().min(2, "Last name must be at least 2 characters").optional(),
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   confirmPassword: z.string(),
@@ -18,7 +20,23 @@ const registerBaseSchema = z.object({
   }),
 })
 
-export const studentRegisterSchema = registerBaseSchema
+export const registerBaseSchema = registerBaseFields
+  .transform((data) => {
+    let combinedName = (data.name || "").trim()
+    if (data.firstName && data.lastName) {
+      combinedName = `${data.firstName.trim()} ${data.lastName.trim()}`
+    }
+    return {
+      ...data,
+      name: combinedName,
+    }
+  })
+  .refine((data) => Boolean(data.name && data.name.length >= 2), {
+    message: "First and last name are required.",
+    path: ["firstName"],
+  })
+
+export const studentRegisterSchema = registerBaseFields
   .extend({
     phoneNumber: z.string().optional().default(""),
     whatsappNumber: z.string().optional().or(z.literal("")),
@@ -36,11 +54,25 @@ export const studentRegisterSchema = registerBaseSchema
     guardianPhone: z.string().optional().or(z.literal("")),
     refCode: z.string().trim().max(40).optional(),
   })
-  .refine((data) => data.password === data.confirmPassword, {
+  .transform((data) => {
+    let combinedName = (data.name || "").trim()
+    if (data.firstName && data.lastName) {
+      combinedName = `${data.firstName.trim()} ${data.lastName.trim()}`
+    }
+    return {
+      ...data,
+      name: combinedName,
+    }
+  })
+  .refine((data: any) => Boolean(data.name && data.name.length >= 2), {
+    message: "First and last name are required.",
+    path: ["firstName"],
+  })
+  .refine((data: any) => data.password === data.confirmPassword, {
     message: "Passwords don't match",
     path: ["confirmPassword"],
   })
-  .refine((data) => {
+  .refine((data: any) => {
     if (data.deliveryArrangement === "hybrid" && !data.byolAcknowledged) {
       return false
     }
@@ -49,7 +81,7 @@ export const studentRegisterSchema = registerBaseSchema
     message: "You must acknowledge the Bring Your Own Laptop (BYOL) requirement for hybrid learning.",
     path: ["byolAcknowledged"],
   })
-  .refine((data) => {
+  .refine((data: any) => {
     if (data.studentCategory === "minor") {
       return Boolean(data.guardianName?.trim() && data.guardianEmail?.trim())
     }
@@ -63,7 +95,9 @@ export const registerSchema = studentRegisterSchema
 
 export const instructorRegisterSchema = z
   .object({
-    name: z.string().min(2, "Name must be at least 2 characters"),
+    name: z.string().optional(),
+    firstName: z.string().trim().min(2, "First name must be at least 2 characters").optional(),
+    lastName: z.string().trim().min(2, "Last name must be at least 2 characters").optional(),
     email: z.string().email("Invalid email address"),
     password: z.string().min(6, "Password must be at least 6 characters"),
     confirmPassword: z.string(),
@@ -74,6 +108,20 @@ export const instructorRegisterSchema = z
     acceptTerms: z.boolean().refine((value) => value === true, {
       message: "Please accept the terms and privacy policy.",
     }),
+  })
+  .transform((data) => {
+    let combinedName = (data.name || "").trim()
+    if (data.firstName && data.lastName) {
+      combinedName = `${data.firstName.trim()} ${data.lastName.trim()}`
+    }
+    return {
+      ...data,
+      name: combinedName,
+    }
+  })
+  .refine((data) => Boolean(data.name && data.name.length >= 2), {
+    message: "First and last name are required.",
+    path: ["firstName"],
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords don't match",

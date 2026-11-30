@@ -84,15 +84,26 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ payments })
     }
 
-    const [users, courses] = await Promise.all([
+    const [users, courses, applications] = await Promise.all([
       typeof (db as any).getAllUsers === "function" ? (db as any).getAllUsers() : Promise.resolve([]),
       typeof (db as any).getAllCoursesIncludingDrafts === "function"
         ? (db as any).getAllCoursesIncludingDrafts()
         : Promise.resolve([]),
+      (async () => {
+        try {
+          const { getDrizzleDb } = await import("@/db/client")
+          const schema = await import("@/db/schema")
+          return await getDrizzleDb().select().from(schema.studentApplications)
+        } catch {
+          return []
+        }
+      })(),
     ])
 
     const userById = new Map((users || []).map((user: any) => [user.id, user]))
     const courseById = new Map((courses || []).map((course: any) => [course.id, course]))
+    const appByStudentId = new Map((applications || []).map((app: any) => [app.studentId, app]))
+    const appByRef = new Map((applications || []).map((app: any) => [app.applicationReference, app]))
 
     const enriched = payments.map((payment: Payment) => {
       const resolvedCourseIds = payment.courseIds && payment.courseIds.length > 0 ? payment.courseIds : [payment.courseId]
@@ -113,6 +124,7 @@ export async function GET(request: NextRequest) {
 
       const relatedUser = userById.get(payment.userId) as any
       const includeUserDetails = isPrivilegedRole
+      const linkedApp = appByStudentId.get(payment.userId)
 
       return {
         ...payment,
@@ -125,6 +137,18 @@ export async function GET(request: NextRequest) {
             }
           : undefined,
         courses: paymentCourses,
+        application: linkedApp
+          ? {
+              applicationReference: linkedApp.applicationReference,
+              deliveryMode: linkedApp.deliveryMode,
+              paymentOption: linkedApp.paymentOption,
+              standardPriceNgn: linkedApp.referencePriceNgn,
+              payableAmountNgn: linkedApp.payableAmountNgn,
+              amountPaidNgn: linkedApp.amountPaidNgn,
+              outstandingBalanceNgn: linkedApp.outstandingBalanceNgn,
+              status: linkedApp.status,
+            }
+          : undefined,
       }
     })
 

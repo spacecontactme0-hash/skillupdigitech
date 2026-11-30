@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { AlertTriangle, Building2, CheckCircle2, Clock, Coins, Landmark, Loader2, ShieldCheck, Wallet } from "lucide-react"
+import Link from "next/link"
+import { AlertTriangle, ArrowLeft, Building2, CheckCircle2, Clock, Coins, Landmark, Loader2, ShieldCheck, Wallet } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -145,12 +146,46 @@ export default function PartnerPayoutsPage() {
   const canWithdraw = partnerStatus === "active" && kycOk && bankOk && wallet.availableNgn >= minPayout
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-7xl space-y-6 sm:space-y-8 p-4 md:p-6 lg:p-8">
+      {/* Subpage Governance Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border/60 pb-6">
+        <div>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/partner"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Partner Overview
+            </Link>
+            <span className="text-muted-foreground/40">•</span>
+            <Badge variant="lavender" className="text-[11px] font-semibold uppercase tracking-wider">
+              Settlement Operations
+            </Badge>
+          </div>
+          <h1 className="mt-2 font-display text-2xl font-extrabold text-[#231651] tracking-tight sm:text-3xl">
+            Partner Payouts &amp; Wallet
+          </h1>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            Manage your AES-256 encrypted settlement bank account, submit commission withdrawal requests, and track
+            disbursement history.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Badge
+            variant={bankOk ? "mint" : "outline"}
+            className="text-xs font-semibold uppercase tracking-wider px-3 py-1"
+          >
+            Bank: {payoutAccount?.verificationStatus || "not_configured"}
+          </Badge>
+        </div>
+      </div>
+
       {!kycOk || !bankOk ? (
-        <Alert>
-          <AlertTriangle className="h-4 w-4" />
-          <AlertTitle>Payout Verification Checklist</AlertTitle>
-          <AlertDescription className="text-sm">
+        <Alert className="rounded-2xl border-amber-200 bg-amber-50/50 p-5 shadow-[var(--shadow-soft)]">
+          <AlertTriangle className="h-5 w-5 text-amber-600" />
+          <AlertTitle className="font-display font-bold text-amber-900">Payout Verification Checklist</AlertTitle>
+          <AlertDescription className="mt-1 text-xs text-amber-800 leading-relaxed">
             {!kycOk ? `KYC status is currently "${kycStatus}". Verified KYC is required before withdrawal. ` : ""}
             {!bankOk
               ? `Bank payout account status is "${payoutAccount?.verificationStatus || "not_submitted"}". Save a valid NUBAN account below for verification.`
@@ -159,41 +194,75 @@ export default function PartnerPayoutsPage() {
         </Alert>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard
-          title="Available to Withdraw"
-          value={formatNgn(wallet.availableNgn)}
-          icon={Wallet}
-          toneClass="text-emerald-600"
-          helperText={`Minimum payout: ${formatNgn(minPayout)}`}
-        />
-        <MetricCard
-          title="In-Flight Requests"
-          value={formatNgn(wallet.withdrawalRequestedNgn)}
-          icon={Clock}
-          toneClass="text-amber-600"
-          helperText="Pending review or scheduled batch"
-        />
-        <MetricCard
-          title="Total Paid Out"
-          value={formatNgn(wallet.paidOutNgn)}
-          icon={CheckCircle2}
-          helperText="Settled bank transfers"
-        />
-        <MetricCard
-          title="Pending / Accrued"
-          value={formatNgn(wallet.pendingNgn)}
-          icon={Coins}
-          helperText={`Total accrued: ${formatNgn(wallet.accruedNgn)}`}
-        />
-      </div>
+      {/* Primary KPI Grid */}
+      <section aria-label="Wallet Overview KPIs" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Available to Withdraw
+            </CardTitle>
+            <Wallet className="h-4 w-4 text-emerald-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#0A5C4A]">
+              {formatNgn(wallet.availableNgn)}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">Minimum payout: {formatNgn(minPayout)}</p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              In-Flight Requests
+            </CardTitle>
+            <Clock className="h-4 w-4 text-amber-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-amber-600">
+              {formatNgn(wallet.withdrawalRequestedNgn)}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">Pending review or scheduled batch</p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Total Paid Out
+            </CardTitle>
+            <CheckCircle2 className="h-4 w-4 text-[#231651]" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#231651]">
+              {formatNgn(wallet.paidOutNgn)}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">Settled bank transfers</p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Pending / Accrued
+            </CardTitle>
+            <Coins className="h-4 w-4 text-[#613399]" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#231651]">
+              {formatNgn(wallet.pendingNgn)}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">Total accrued: {formatNgn(wallet.accruedNgn)}</p>
+          </CardContent>
+        </Card>
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Request Withdrawal */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Wallet className="h-4 w-4 text-primary" />
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="border-b pb-4">
+            <CardTitle className="flex items-center gap-2 font-display text-base text-[#150C33]">
+              <Wallet className="h-4 w-4 text-[#613399]" />
               Request Commission Withdrawal
             </CardTitle>
             <CardDescription>
@@ -236,11 +305,11 @@ export default function PartnerPayoutsPage() {
         </Card>
 
         {/* Encrypted Bank Payout Account */}
-        <Card>
-          <CardHeader>
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="border-b pb-4">
             <div className="flex items-center justify-between gap-2">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Landmark className="h-4 w-4 text-primary" />
+              <CardTitle className="flex items-center gap-2 font-display text-base text-[#150C33]">
+                <Landmark className="h-4 w-4 text-[#613399]" />
                 Nominated Bank Payout Account
               </CardTitle>
               {payoutAccount ? (
@@ -323,9 +392,10 @@ export default function PartnerPayoutsPage() {
       </div>
 
       {/* Withdrawal Requests History */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Withdrawal Requests & Settlement History</CardTitle>
+      <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)] overflow-hidden">
+        <CardHeader className="border-b pb-4">
+          <CardTitle className="font-display text-base text-[#150C33]">Withdrawal Requests &amp; Settlement History</CardTitle>
+          <CardDescription>All withdrawal requests and bank settlement reference records.</CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <table className="w-full min-w-[680px] text-sm">

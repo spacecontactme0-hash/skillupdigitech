@@ -42,6 +42,19 @@ export default function LoginPage() {
   }, [])
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const errParam = new URLSearchParams(window.location.search).get("error")
+      if (errParam === "token_already_used") {
+        setError("This one-time access link has already been used. Please sign in with your credentials.")
+      } else if (errParam === "token_expired") {
+        setError("This one-time access link has expired. Please sign in with your credentials.")
+      } else if (errParam === "invalid_token") {
+        setError("Invalid access link. Please sign in with your email and password.")
+      }
+    }
+  }, [])
+
+  useEffect(() => {
     if (!hydrated) return
 
     let cancelled = false

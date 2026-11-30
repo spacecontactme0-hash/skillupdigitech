@@ -4,11 +4,13 @@ import type React from "react"
 import { useEffect, useMemo, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import {
+  Award,
   BarChart3,
   BookOpen,
   Building2,
   Calendar,
   CreditCard,
+  GraduationCap,
   Handshake,
   ReceiptText,
   Settings,
@@ -31,6 +33,8 @@ const adminNavItems: DashboardNavItem[] = [
   { name: "Categories", href: "/admin/categories", icon: Tags },
   { name: "Users", href: "/admin/users", icon: Users },
   { name: "Students", href: "/admin/students", icon: Users },
+  { name: "Applications", href: "/admin/applications", icon: GraduationCap },
+  { name: "Scholarships", href: "/admin/scholarships", icon: Award },
   { name: "Partner Management", href: "/admin/partners", icon: Handshake },
   { name: "Partner Applications", href: "/admin/partners/applications", icon: Handshake },
   { name: "Partner Payouts", href: "/admin/partners/payouts", icon: CreditCard },
@@ -47,6 +51,8 @@ function resolveAdminHeaderTitle(pathname: string): string {
   if (pathname.startsWith("/admin/categories")) return "Category Architecture"
   if (pathname.startsWith("/admin/users")) return "User Directory"
   if (pathname.startsWith("/admin/students")) return "Student Directory"
+  if (pathname.startsWith("/admin/applications")) return "Student Applications & Admissions"
+  if (pathname.startsWith("/admin/scholarships")) return "Scholarship Review & Approvals"
   if (pathname.startsWith("/admin/partners/applications")) return "Partner Applications"
   if (pathname.startsWith("/admin/partners")) return "Partner Management"
   if (pathname.startsWith("/admin/payments/installments")) return "Tuition Installments"

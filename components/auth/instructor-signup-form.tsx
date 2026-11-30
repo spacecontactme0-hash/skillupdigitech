@@ -19,7 +19,8 @@ export function InstructorSignupForm() {
   const router = useRouter()
   const { toast } = useToast()
 
-  const [name, setName] = useState("")
+  const [firstName, setFirstName] = useState("")
+  const [lastName, setLastName] = useState("")
   const [email, setEmail] = useState("")
   const [phoneNumber, setPhoneNumber] = useState("")
   const [password, setPassword] = useState("")
@@ -34,10 +35,15 @@ export function InstructorSignupForm() {
     setError("")
     setExistingAccountEmail(null)
 
-    if (name.trim().length < 2) {
-      setError("Please enter your full name.")
+    if (firstName.trim().length < 2) {
+      setError("Please enter your first name.")
       return
     }
+    if (lastName.trim().length < 2) {
+      setError("Please enter your last name.")
+      return
+    }
+    const fullName = `${firstName.trim()} ${lastName.trim()}`
     if (phoneNumber.trim().length < 7) {
       setError("Please enter a valid phone number.")
       return
@@ -58,7 +64,9 @@ export function InstructorSignupForm() {
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: name.trim(),
+          name: fullName,
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
           email: email.trim().toLowerCase(),
           phoneNumber: phoneNumber.trim(),
           password,
@@ -152,18 +160,33 @@ export function InstructorSignupForm() {
         ) : null}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="instructor-name">Full Name</Label>
-            <Input
-              id="instructor-name"
-              type="text"
-              autoComplete="name"
-              placeholder="e.g. Adaobi Nwosu"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              disabled={loading}
-            />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="instructor-first-name">First Name</Label>
+              <Input
+                id="instructor-first-name"
+                type="text"
+                autoComplete="given-name"
+                placeholder="e.g. Adaobi"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                required
+                disabled={loading}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="instructor-last-name">Last Name</Label>
+              <Input
+                id="instructor-last-name"
+                type="text"
+                autoComplete="family-name"
+                placeholder="e.g. Nwosu"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                required
+                disabled={loading}
+              />
+            </div>
           </div>
 
           <div className="space-y-1.5">

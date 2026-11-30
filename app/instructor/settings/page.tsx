@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { ArrowLeft, BadgeCheck, Save, Settings2, UserRound } from "lucide-react"
+import { ArrowLeft, BadgeCheck, Building2, CreditCard, Lock, Save, Settings2, UserRound } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -26,6 +26,31 @@ export default function InstructorSettingsPage() {
   const [saving, setSaving] = useState(false)
   const [successMessage, setSuccessMessage] = useState("")
   const [errorMessage, setErrorMessage] = useState("")
+
+  // Bank payout account states
+  const [bankAccount, setBankAccount] = useState<any>(null)
+  const [bankName, setBankName] = useState("")
+  const [bankCode, setBankCode] = useState("")
+  const [accountName, setAccountName] = useState("")
+  const [accountNumber, setAccountNumber] = useState("")
+  const [savingBank, setSavingBank] = useState(false)
+  const [bankSuccess, setBankSuccess] = useState("")
+  const [bankError, setBankError] = useState("")
+
+  useEffect(() => {
+    // Fetch bank payout account
+    fetch("/api/instructor/bank-account", { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.account) {
+          setBankAccount(data.account)
+          setBankName(data.account.bankName || "")
+          setBankCode(data.account.bankCode || "")
+          setAccountName(data.account.accountName || "")
+        }
+      })
+      .catch(() => {})
+  }, [])
 
   useEffect(() => {
     if (!user) return
@@ -99,6 +124,39 @@ export default function InstructorSettingsPage() {
       setErrorMessage(error?.message || "Failed to update profile.")
     } finally {
       setSaving(false)
+    }
+  }
+
+  const handleSaveBank = async () => {
+    setSavingBank(true)
+    setBankSuccess("")
+    setBankError("")
+    try {
+      if (!accountNumber || accountNumber.trim().length !== 10) {
+        throw new Error("Account number must be a valid 10-digit NUBAN number")
+      }
+      const res = await fetch("/api/instructor/bank-account", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          bankName: bankName.trim(),
+          bankCode: bankCode.trim() || "000",
+          accountName: accountName.trim(),
+          accountNumber: accountNumber.trim(),
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to save bank details")
+      }
+      setBankAccount(data.account)
+      setAccountNumber("")
+      setBankSuccess("Bank payout account saved securely with AES-256 encryption.")
+    } catch (err: any) {
+      setBankError(err.message || "Failed to update bank details.")
+    } finally {
+      setSavingBank(false)
     }
   }
 
@@ -215,6 +273,100 @@ export default function InstructorSettingsPage() {
             <Button onClick={handleSave} variant="cta" disabled={saving} className="min-h-11 rounded-xl">
               <Save className="h-4 w-4" />
               {saving ? "Saving..." : "Save Changes"}
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Bank Payout Account Card */}
+        <Card variant="elevated">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="flex items-center gap-2">
+                <CreditCard className="h-5 w-5 text-[#231651]" />
+                Bank Payout Account
+              </CardTitle>
+              <Badge variant={bankAccount ? "mint" : "outline"} className="text-xs">
+                {bankAccount ? (bankAccount.verificationStatus === "verified" ? "Verified" : "Saved & Pending Review") : "Not Configured"}
+              </Badge>
+            </div>
+            <CardDescription>
+              Provide your Nigerian bank account details to receive teaching honoraria and stipend payouts.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {bankSuccess && (
+              <Alert className="border-emerald-500/50 bg-emerald-50 text-emerald-900 text-xs">
+                <AlertTitle>Saved</AlertTitle>
+                <AlertDescription>{bankSuccess}</AlertDescription>
+              </Alert>
+            )}
+            {bankError && (
+              <Alert variant="destructive" className="text-xs">
+                <AlertTitle>Error</AlertTitle>
+                <AlertDescription>{bankError}</AlertDescription>
+              </Alert>
+            )}
+
+            {bankAccount && (
+              <div className="rounded-xl border border-border bg-[#F8FAFB] p-4 text-xs space-y-1">
+                <div className="text-muted-foreground">Current Payout Account:</div>
+                <div className="font-bold text-[#231651] text-sm">
+                  {bankAccount.bankName} &middot; {bankAccount.maskedAccountNumber || `•••• ${bankAccount.accountNumberLast4}`}
+                </div>
+                <div className="text-muted-foreground">{bankAccount.accountName}</div>
+              </div>
+            )}
+
+            <div className="grid gap-2">
+              <Label htmlFor="bankName">Bank Name</Label>
+              <Input
+                id="bankName"
+                value={bankName}
+                onChange={(e) => setBankName(e.target.value)}
+                placeholder="e.g. Zenith Bank, Access Bank, GTBank, First Bank"
+              />
+            </div>
+
+            <div className="grid gap-2 md:grid-cols-2">
+              <div className="grid gap-2">
+                <Label htmlFor="accountNumber">10-Digit NUBAN Account Number</Label>
+                <Input
+                  id="accountNumber"
+                  value={accountNumber}
+                  onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                  placeholder="0123456789"
+                  maxLength={10}
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="bankCode">Bank Code / Routing</Label>
+                <Input
+                  id="bankCode"
+                  value={bankCode}
+                  onChange={(e) => setBankCode(e.target.value)}
+                  placeholder="e.g. 057 (Zenith), 044 (Access)"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="accountName">Account Name (Must match bank records)</Label>
+              <Input
+                id="accountName"
+                value={accountName}
+                onChange={(e) => setAccountName(e.target.value)}
+                placeholder="Account holder's official legal name"
+              />
+            </div>
+
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Lock className="w-3.5 h-3.5 text-[#0A5C4A]" />
+              <span>Protected by AES-256 encryption. Plain account numbers are never exposed in UI or logs.</span>
+            </div>
+
+            <Button onClick={handleSaveBank} variant="cta" disabled={savingBank} className="min-h-11 rounded-xl">
+              <Save className="h-4 w-4" />
+              {savingBank ? "Saving Bank Details..." : "Save Bank Payout Account"}
             </Button>
           </CardContent>
         </Card>

@@ -33,6 +33,16 @@ export default function AdminPaymentsPage() {
   type EnrichedPayment = Payment & {
     courses?: Array<{ id: string; title: string }>
     user?: { id: string; name: string; email: string; role: string }
+    application?: {
+      applicationReference: string
+      deliveryMode: string
+      paymentOption: string
+      standardPriceNgn: number
+      payableAmountNgn: number
+      amountPaidNgn: number
+      outstandingBalanceNgn: number
+      status: string
+    }
   }
 
   const [payments, setPayments] = useState<EnrichedPayment[]>([])
@@ -339,12 +349,12 @@ export default function AdminPaymentsPage() {
                 <thead>
                   <tr className="border-b">
                     <th className="text-left p-3 font-semibold">Reference</th>
-                    <th className="text-left p-3 font-semibold">Customer</th>
-                    <th className="text-left p-3 font-semibold">Courses</th>
-                    <th className="text-left p-3 font-semibold">Amount</th>
-                    <th className="text-left p-3 font-semibold">Currency</th>
+                    <th className="text-left p-3 font-semibold">Student / Customer</th>
+                    <th className="text-left p-3 font-semibold">Track / Courses</th>
+                    <th className="text-left p-3 font-semibold">Delivery &amp; Plan</th>
+                    <th className="text-left p-3 font-semibold">Amount Paid</th>
+                    <th className="text-left p-3 font-semibold">Balance</th>
                     <th className="text-left p-3 font-semibold">Status</th>
-                    <th className="text-left p-3 font-semibold">Review</th>
                     <th className="text-left p-3 font-semibold">Date</th>
                     <th className="text-left p-3 font-semibold">Actions</th>
                   </tr>
@@ -352,13 +362,19 @@ export default function AdminPaymentsPage() {
                 <tbody>
                   {filteredPayments.map((payment) => {
                     const customer = getCustomerLabel(payment)
+                    const app = payment.application
 
                     return (
                       <tr key={payment.id} className="border-b hover:bg-accent/50 transition-colors">
                         <td className="p-3">
-                          <code className="text-xs bg-muted px-2 py-1 rounded">
+                          <code className="text-xs bg-muted px-2 py-1 rounded font-mono">
                             {payment.reference}
                           </code>
+                          {app?.applicationReference && (
+                            <p className="text-[10px] text-muted-foreground font-mono mt-1">
+                              App: {app.applicationReference}
+                            </p>
+                          )}
                         </td>
                         <td className="p-3 font-medium">
                           <div>
@@ -368,39 +384,37 @@ export default function AdminPaymentsPage() {
                         </td>
                         <td className="p-3">
                           <p className="line-clamp-2 text-xs">
-                            {payment.courses?.length ? payment.courses.map((c) => c.title).join(", ") : payment.courseId}
+                            {payment.courses?.length ? payment.courses.map((c) => c.title).join(", ") : (payment.courseId || "Specialized Pathway")}
                           </p>
+                        </td>
+                        <td className="p-3">
+                          <div className="flex flex-col gap-1 items-start">
+                            {app?.deliveryMode ? (
+                              <Badge variant="outline" className="text-[10px] capitalize">
+                                {app.deliveryMode}
+                              </Badge>
+                            ) : null}
+                            <span className="text-xs text-muted-foreground capitalize">
+                              {app?.paymentOption ? `${app.paymentOption} plan` : "Tuition"}
+                            </span>
+                          </div>
                         </td>
                         <td className="p-3 font-semibold">
                           {formatCurrency(payment.amount, payment.currency)}
                         </td>
                         <td className="p-3">
-                          <Badge variant="outline">{payment.currency}</Badge>
+                          {app && app.outstandingBalanceNgn > 0 ? (
+                            <Badge variant="secondary" className="text-xs text-amber-700 bg-amber-50 border-amber-200">
+                              ₦{app.outstandingBalanceNgn.toLocaleString()} due
+                            </Badge>
+                          ) : (
+                            <span className="text-xs text-emerald-600 font-medium">₦0 (Settled)</span>
+                          )}
                         </td>
                         <td className="p-3">
                           <div className="flex items-center gap-2">
                             {getStatusIcon(payment.status)}
                             {getStatusBadge(payment.status)}
-                          </div>
-                        </td>
-                        <td className="p-3">
-                          <div className="space-y-1">
-                            {!payment.user && payment.customerEmail ? (
-                              <Badge variant="secondary" className="text-xs">Pending Registration</Badge>
-                            ) : null}
-                            {payment.fraudFlagged ? (
-                              <Badge variant="destructive" className="text-xs">Fraud Flagged</Badge>
-                            ) : null}
-                            {payment.manualReviewSource ? (
-                              <Badge variant="outline" className="text-xs">
-                                {payment.manualReviewSource}
-                              </Badge>
-                            ) : null}
-                            {payment.manualReviewReason ? (
-                              <p className="max-w-[220px] truncate text-xs text-muted-foreground">
-                                {payment.manualReviewReason}
-                              </p>
-                            ) : null}
                           </div>
                         </td>
                         <td className="p-3 text-muted-foreground">

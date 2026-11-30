@@ -4,6 +4,8 @@ import { PARTNER_CATEGORIES, PARTNER_ENTITY_TYPES, PARTNERSHIP_MODELS } from "./
 export const partnerApplicationSchema = z
   .object({
     applicantName: z.string().trim().min(2, "Full name must be at least 2 characters").max(120),
+    firstName: z.string().trim().min(2, "First name must be at least 2 characters").max(60).optional(),
+    lastName: z.string().trim().min(2, "Last name must be at least 2 characters").max(60).optional(),
     email: z.string().trim().email("Please enter a valid email address").transform((v) => v.toLowerCase()),
     phone: z.string().trim().min(7, "Please enter a valid phone number").max(30),
     entityType: z.enum(PARTNER_ENTITY_TYPES),

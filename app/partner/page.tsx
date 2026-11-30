@@ -28,7 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { MotifLoadingState } from "@/components/brand/motifs"
+import { ConnectedThinkingMotif, GrowthPathMotif, MotifLoadingState } from "@/components/brand/motifs"
 import { MetricCard } from "@/components/skillup/metric-card"
 import { useToast } from "@/hooks/use-toast"
 import { useAuthStore } from "@/lib/store"
@@ -95,12 +95,12 @@ export default function PartnerOverviewPage() {
     : 100
 
   return (
-    <div className="space-y-6 p-4 md:p-8">
+    <div className="mx-auto max-w-7xl space-y-6 sm:space-y-8 p-4 md:p-6 lg:p-8">
       {/* Onboarding / Status Banner */}
       {profile.status !== "active" ? (
-        <Alert className="border-[#613399]/30 bg-[#F3EFFA]">
-          <AlertTriangle className="h-4 w-4 text-[#613399]" />
-          <AlertTitle className="font-display text-[#231651]">
+        <Alert className="rounded-2xl border-[#613399]/30 bg-[#F3EFFA] p-5 shadow-[var(--shadow-soft)]">
+          <AlertTriangle className="h-5 w-5 text-[#613399]" />
+          <AlertTitle className="font-display font-bold text-[#231651]">
             {profile.status === "onboarding"
               ? "Complete Onboarding to Activate Your Referral Links"
               : `Account Status: ${profile.status}`}
@@ -110,7 +110,7 @@ export default function PartnerOverviewPage() {
               {onboardingSummary.linkActivationGatesCompleted}/{onboardingSummary.linkActivationGatesTotal} mandatory
               activation steps completed. Referral links will begin tracking attributions once your account is active.
             </span>
-            <Button size="sm" variant="cta" asChild>
+            <Button size="sm" variant="cta" asChild className="rounded-xl">
               <Link href="/partner/onboarding">
                 Finish Onboarding
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -120,30 +120,38 @@ export default function PartnerOverviewPage() {
         </Alert>
       ) : null}
 
-      {/* Top Referral Bar */}
-      <Card className="overflow-hidden border-[#E8E3F5] bg-gradient-to-r from-[#231651] to-[#613399] text-white">
-        <CardContent className="flex flex-col gap-4 p-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-1.5">
+      {/* ================= EXECUTIVE PARTNER HERO ================= */}
+      <section className="relative overflow-hidden rounded-3xl bg-skillup-hero p-6 text-white shadow-[var(--shadow-lifted)] sm:p-8">
+        <ConnectedThinkingMotif className="pointer-events-none absolute inset-0 h-full w-full text-[#D6FFF6] opacity-[0.09]" />
+        <div className="relative z-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+          <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="mint" className="font-mono text-xs">
-                {profile.partnerCode}
+              <Badge variant="mint" className="font-mono text-xs font-bold uppercase tracking-wider">
+                CODE: {profile.partnerCode}
               </Badge>
-              <Badge variant="outline" className="border-white/25 text-white capitalize">
-                {profile.status}
+              <Badge variant="outline" className="border-white/25 text-white capitalize text-xs">
+                Status: {profile.status}
               </Badge>
             </div>
-            <h1 className="font-display text-xl font-bold sm:text-2xl">
-              Your Official SkillUp Referral Link
+            <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl md:text-4xl">
+              SkillUp Partner Portal
             </h1>
-            <p className="break-all font-mono text-xs text-[#D6FFF6] sm:text-sm">{defaultReferralUrl}</p>
+            <p className="max-w-2xl text-sm leading-relaxed text-[#E8E3F5]/90">
+              Track real-time student attributions, 100% tuition clearing progress, monthly marginal commission brackets,
+              and AES-256 encrypted payout disbursements.
+            </p>
+            <div className="flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 backdrop-blur-sm">
+              <span className="text-xs text-[#E8E3F5]/70 font-sans hidden sm:inline">Default Link:</span>
+              <span className="break-all font-mono text-xs text-[#D6FFF6] sm:text-sm">{defaultReferralUrl}</span>
+            </div>
           </div>
 
           <div className="flex flex-wrap gap-2.5">
-            <Button variant="mint" size="sm" onClick={() => void copyReferralLink()}>
-              <Copy className="h-4 w-4" />
+            <Button variant="mint" size="lg" onClick={() => void copyReferralLink()} className="min-h-11 rounded-2xl text-xs sm:text-sm font-semibold">
+              <Copy className="h-4 w-4 mr-1.5" />
               Copy Link
             </Button>
-            <Button variant="outline-dark" size="sm" asChild>
+            <Button variant="outline-dark" size="lg" asChild className="min-h-11 rounded-2xl text-xs sm:text-sm">
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(
                   `Learn practical AI, software development, and digital skills with SkillUp Digitech Academy! Register here: ${defaultReferralUrl}`,
@@ -151,64 +159,105 @@ export default function PartnerOverviewPage() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Share2 className="h-4 w-4" />
-                Share on WhatsApp
+                <Share2 className="h-4 w-4 mr-1.5" />
+                Share WhatsApp
               </a>
             </Button>
-            <Button variant="outline-dark" size="sm" asChild>
-              <Link href="/partner/links">Manage Links</Link>
+            <Button variant="outline-dark" size="lg" asChild className="min-h-11 rounded-2xl text-xs sm:text-sm">
+              <Link href="/partner/links">Campaign Links</Link>
             </Button>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       {/* Primary KPI Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <MetricCard
-          title="Referral Clicks"
-          value={kpis.totalClicks}
-          icon={MousePointerClick}
-          helperText={`${kpis.conversionRatePct}% click-to-signup`}
-        />
-        <MetricCard
-          title="Referred Students"
-          value={kpis.totalReferrals}
-          icon={Users}
-          helperText={`${kpis.enrolledStudents} enrolled`}
-        />
-        <MetricCard
-          title="Payment Breakdown"
-          value={`${kpis.fullyPaidStudents} Paid`}
-          icon={GraduationCap}
-          toneClass="text-[#0A5C4A]"
-          helperText={`${kpis.partiallyPaidStudents} partial · ${kpis.unpaidStudents} unpaid`}
-        />
-        <MetricCard
-          title="Cleared Revenue"
-          value={formatNgn(kpis.totalRevenueGeneratedNgn)}
-          icon={Coins}
-          toneClass="text-[#613399]"
-          helperText={`Accrued: ${formatNgn(kpis.accruedNgn)}`}
-        />
-        <MetricCard
-          title="Available Balance"
-          value={formatNgn(kpis.availableNgn)}
-          icon={Wallet}
-          toneClass="text-[#0A5C4A]"
-          helperText={`Pending: ${formatNgn(kpis.pendingNgn)} · Paid: ${formatNgn(kpis.paidOutNgn)}`}
-        />
-      </div>
+      <section aria-label="Partner Key Metrics" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Referral Clicks
+            </CardTitle>
+            <MousePointerClick className="h-4 w-4 text-[#613399]" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#231651]">{kpis.totalClicks}</div>
+            <p className="mt-1 text-xs text-muted-foreground">{kpis.conversionRatePct}% click-to-signup</p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Referred Students
+            </CardTitle>
+            <Users className="h-4 w-4 text-[#613399]" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#231651]">{kpis.totalReferrals}</div>
+            <p className="mt-1 text-xs text-muted-foreground">{kpis.enrolledStudents} registered &amp; enrolled</p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Payment Breakdown
+            </CardTitle>
+            <GraduationCap className="h-4 w-4 text-[#0A5C4A]" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#0A5C4A]">
+              {kpis.fullyPaidStudents} <span className="text-sm font-semibold text-muted-foreground">Paid</span>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {kpis.partiallyPaidStudents} deposit · {kpis.unpaidStudents} pending
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Cleared Revenue
+            </CardTitle>
+            <Coins className="h-4 w-4 text-[#613399]" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#231651]">
+              {formatNgn(kpis.totalRevenueGeneratedNgn)}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">Accrued: {formatNgn(kpis.accruedNgn)}</p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Available Balance
+            </CardTitle>
+            <Wallet className="h-4 w-4 text-emerald-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#0A5C4A]">
+              {formatNgn(kpis.availableNgn)}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Pending: {formatNgn(kpis.pendingNgn)} · Settled: {formatNgn(kpis.paidOutNgn)}
+            </p>
+          </CardContent>
+        </Card>
+      </section>
 
       {/* Charts + Monthly Bracket */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="border-[#E8E3F5] lg:col-span-8">
-          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)] lg:col-span-8">
+          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b pb-4">
             <div>
-              <CardTitle className="text-lg text-[#150C33]">Referral Performance Over Time</CardTitle>
+              <CardTitle className="font-display text-lg text-[#150C33]">Referral Performance Over Time</CardTitle>
               <CardDescription>Clicks and attributed registrations across the selected period.</CardDescription>
             </div>
             <Select value={range} onValueChange={setRange}>
-              <SelectTrigger className="w-44">
+              <SelectTrigger className="h-10 w-44 rounded-xl border-border">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -247,17 +296,18 @@ export default function PartnerOverviewPage() {
         </Card>
 
         {/* Current Monthly Bracket */}
-        <Card className="border-[#E8E3F5] lg:col-span-4">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg text-[#150C33]">
+        <Card className="relative overflow-hidden rounded-2xl border-border bg-card shadow-[var(--shadow-soft)] lg:col-span-4">
+          <GrowthPathMotif className="pointer-events-none absolute -right-10 -top-6 h-48 w-48 text-[#613399] opacity-[0.07]" />
+          <CardHeader className="border-b pb-4">
+            <CardTitle className="flex items-center gap-2 font-display text-lg text-[#150C33]">
               <Layers className="h-5 w-5 text-[#613399]" />
               Current Monthly Bracket
             </CardTitle>
-            <CardDescription>Month: {currentMonthBracket.month} (Africa/Lagos)</CardDescription>
+            <CardDescription>Month: {currentMonthBracket.month} (Africa/Lagos timezone)</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 pt-4">
             <div className="rounded-2xl border border-[#E8E3F5] bg-[#F3EFFA]/60 p-4">
-              <p className="text-xs font-medium text-muted-foreground">Active Marginal Rate</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Active Marginal Rate</p>
               <p className="mt-1 font-display text-3xl font-extrabold text-[#231651]">
                 {currentMonthBracket.activeRatePct}%
               </p>
@@ -266,27 +316,27 @@ export default function PartnerOverviewPage() {
 
             <div className="space-y-2">
               <div className="flex justify-between text-xs">
-                <span className="text-muted-foreground">100% Paid Qualifying Students</span>
+                <span className="text-muted-foreground font-medium">100% Paid Qualifying Students</span>
                 <span className="font-mono font-bold text-[#150C33]">
                   {currentMonthBracket.qualifyingStudents}
                   {currentMonthBracket.nextBracketAt ? ` / ${currentMonthBracket.nextBracketAt}` : "+"}
                 </span>
               </div>
-              <Progress value={bracketProgressPct} className="h-2" />
-              <p className="text-xs text-muted-foreground">
+              <Progress value={bracketProgressPct} className="h-2 rounded-full" />
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 {currentMonthBracket.nextBracketAt
-                  ? `${currentMonthBracket.remainingToNextBracket} more fully paid student(s) this month to reach the next marginal bracket.`
+                  ? `${currentMonthBracket.remainingToNextBracket} more fully paid student(s) this month to advance to the next marginal tier.`
                   : "You have unlocked the top 15% marginal commission bracket for this month!"}
               </p>
             </div>
 
             <div className="space-y-2 pt-2">
-              <Button variant="cta" size="sm" className="w-full" asChild>
+              <Button variant="cta" size="sm" className="w-full rounded-xl" asChild>
                 <Link href="/partner/brackets">View Bracket Breakdown</Link>
               </Button>
-              <Button variant="outline" size="sm" className="w-full" asChild>
+              <Button variant="outline" size="sm" className="w-full rounded-xl" asChild>
                 <Link href="/partner/payouts">
-                  <CheckCircle2 className="h-4 w-4" />
+                  <CheckCircle2 className="h-4 w-4 mr-1.5" />
                   Request Payout (Min ₦10,000)
                 </Link>
               </Button>

@@ -64,6 +64,13 @@
       "when": 1795944351006,
       "tag": "0008_round_daredevil",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795999043438,
+      "tag": "0009_bitter_millenium_guard",
+      "breakpoints": true
     }
   ]
 }

@@ -29,7 +29,7 @@ describe("Phase 3: Registration, Safeguarding & BYOL Rules", () => {
     const result = studentRegisterSchema.safeParse(invalidPayload)
     assert.strictEqual(result.success, false)
     if (!result.success) {
-      const issue = result.error.issues.find((i) => i.path.includes("byolAcknowledged"))
+      const issue = result.error.issues.find((i: any) => i.path.includes("byolAcknowledged"))
       assert.ok(issue, "Expected byolAcknowledged validation issue")
       assert.match(issue.message, /Bring Your Own Laptop/i)
     }
@@ -76,7 +76,7 @@ describe("Phase 3: Registration, Safeguarding & BYOL Rules", () => {
     const result = studentRegisterSchema.safeParse(minorPayload)
     assert.strictEqual(result.success, false)
     if (!result.success) {
-      const issue = result.error.issues.find((i) => i.path.includes("guardianName"))
+      const issue = result.error.issues.find((i: any) => i.path.includes("guardianName"))
       assert.ok(issue, "Expected guardianName validation issue for minors")
     }
   })

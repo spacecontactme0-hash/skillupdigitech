@@ -17,7 +17,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { MotifLoadingState } from "@/components/brand/motifs"
+import { DigitalGridMotif, MotifLoadingState } from "@/components/brand/motifs"
 import { MetricCard } from "@/components/skillup/metric-card"
 import { useToast } from "@/hooks/use-toast"
 import { useAuthStore } from "@/lib/store"
@@ -104,72 +104,127 @@ export default function AdminPartnerPayoutsPage() {
   const { reconciliation, payoutAccounts, payoutRequests } = data
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold">Partner Payouts & Financial Reconciliation</h2>
-            <Badge variant={reconciliation.isReconciled ? "default" : "destructive"}>
-              {reconciliation.isReconciled ? "Ledger Reconciled 100%" : "Discrepancy Detected"}
-            </Badge>
+    <div className="mx-auto max-w-7xl space-y-6 sm:space-y-8 p-4 md:p-6 lg:p-8">
+      {/* ================= RECONCILIATION HERO ================= */}
+      <section className="relative overflow-hidden rounded-3xl bg-skillup-hero p-6 text-white shadow-[var(--shadow-lifted)] sm:p-8">
+        <DigitalGridMotif className="pointer-events-none absolute inset-0 h-full w-full text-[#D6FFF6] opacity-[0.09]" />
+        <div className="relative z-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2">
+              <Badge variant="mint" className="text-xs font-bold uppercase tracking-wider">
+                Financial Operations Console
+              </Badge>
+              <Badge
+                variant={reconciliation.isReconciled ? "mint" : "destructive"}
+                className="text-xs font-semibold"
+              >
+                {reconciliation.isReconciled ? "Ledger Reconciled 100%" : "Discrepancy Detected"}
+              </Badge>
+            </div>
+            <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl md:text-4xl">
+              Partner Payouts &amp; Financial Reconciliation
+            </h1>
+            <p className="max-w-2xl text-sm leading-relaxed text-[#E8E3F5]/90">
+              Verify AES-256 encrypted partner bank accounts, compile scheduled monthly payout batches (D8a), and record
+              immutable bank settlement references.
+            </p>
           </div>
-          <p className="text-sm text-muted-foreground">
-            Verify encrypted bank accounts, prepare scheduled monthly payout batches (D8a), and record manual bank settlement references.
-          </p>
+
+          <div className="flex flex-wrap gap-2.5">
+            <Button
+              variant="mint"
+              size="lg"
+              disabled={saving}
+              onClick={() =>
+                void callAction(
+                  "/api/admin/partners/payouts",
+                  { action: "prepare_batch" },
+                  "Prepared monthly payout batch for unbatched eligible requests.",
+                )
+              }
+              className="min-h-11 rounded-2xl text-xs sm:text-sm font-semibold"
+            >
+              <CalendarCheck className="mr-1.5 h-4 w-4" />
+              Prepare Monthly Batch
+            </Button>
+            <Button variant="outline-dark" size="lg" asChild className="min-h-11 rounded-2xl text-xs sm:text-sm">
+              <Link href="/admin/partners">
+                <ArrowLeft className="mr-1.5 h-4 w-4" />
+                Partner Console
+              </Link>
+            </Button>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link href="/admin/partners">
-              <ArrowLeft className="mr-1.5 h-4 w-4" />
-              Partner Console
-            </Link>
-          </Button>
-          <Button
-            size="sm"
-            disabled={saving}
-            onClick={() =>
-              void callAction(
-                "/api/admin/partners/payouts",
-                { action: "prepare_batch" },
-                "Prepared monthly payout batch for unbatched eligible requests.",
-              )
-            }
-          >
-            <CalendarCheck className="mr-1.5 h-4 w-4" />
-            Prepare Monthly Batch
-          </Button>
-        </div>
-      </div>
+      </section>
 
       {/* Reconciliation KPIs */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard
-          title="Net Earned (After Reversals)"
-          value={formatNgn(reconciliation.netEarnedAfterReversalsNgn)}
-          icon={Coins}
-          helperText={`Gross: ${formatNgn(reconciliation.grossEarnedNgn)} · Rev: -${formatNgn(reconciliation.reversedNgn)}`}
-        />
-        <MetricCard
-          title="Available Wallet Balance"
-          value={formatNgn(reconciliation.availableNgn)}
-          icon={Wallet}
-          toneClass="text-emerald-600"
-          helperText={`Pending release: ${formatNgn(reconciliation.pendingNgn)}`}
-        />
-        <MetricCard
-          title="In-Flight Withdrawals"
-          value={formatNgn(reconciliation.withdrawalRequestedNgn)}
-          icon={ShieldCheck}
-          toneClass="text-amber-600"
-          helperText="Locked awaiting settlement"
-        />
-        <MetricCard
-          title="Settled Transactions"
-          value={formatNgn(reconciliation.settledTransactionsNgn)}
-          icon={CheckCircle2}
-          helperText={`Discrepancy: ${formatNgn(reconciliation.txToRequestDiscrepancyNgn)}`}
-        />
-      </div>
+      <section aria-label="Reconciliation KPIs" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Net Earned (After Rev)
+            </CardTitle>
+            <Coins className="h-4 w-4 text-[#613399]" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#231651]">
+              {formatNgn(reconciliation.netEarnedAfterReversalsNgn)}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Gross: {formatNgn(reconciliation.grossEarnedNgn)} · Rev: -{formatNgn(reconciliation.reversedNgn)}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Available Wallet Balance
+            </CardTitle>
+            <Wallet className="h-4 w-4 text-emerald-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#0A5C4A]">
+              {formatNgn(reconciliation.availableNgn)}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Pending release hold: {formatNgn(reconciliation.pendingNgn)}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              In-Flight Withdrawals
+            </CardTitle>
+            <ShieldCheck className="h-4 w-4 text-amber-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-amber-600">
+              {formatNgn(reconciliation.withdrawalRequestedNgn)}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">Locked awaiting settlement verification</p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Settled Transactions
+            </CardTitle>
+            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#231651]">
+              {formatNgn(reconciliation.settledTransactionsNgn)}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Discrepancy: {formatNgn(reconciliation.txToRequestDiscrepancyNgn)}
+            </p>
+          </CardContent>
+        </Card>
+      </section>
 
       {/* Bank Account Verification Queue */}
       <Card>

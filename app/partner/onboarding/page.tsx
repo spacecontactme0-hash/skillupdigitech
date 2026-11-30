@@ -2,7 +2,8 @@
 
 import type React from "react"
 import { useEffect, useState } from "react"
-import { CheckCircle2, Circle, Loader2, ShieldCheck } from "lucide-react"
+import Link from "next/link"
+import { ArrowLeft, CheckCircle2, Circle, Loader2, ShieldCheck } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -16,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { MotifLoadingState } from "@/components/brand/motifs"
+import { GrowthPathMotif, MotifLoadingState } from "@/components/brand/motifs"
 import { useToast } from "@/hooks/use-toast"
 import { useAuthStore } from "@/lib/store"
 
@@ -127,30 +128,61 @@ export default function PartnerOnboardingPage() {
     summary.totalSteps > 0 ? Math.round((summary.completedSteps / summary.totalSteps) * 100) : 0
 
   return (
-    <div className="space-y-6 p-4 md:p-8">
-      <Card className="border-[#E8E3F5]">
-        <CardHeader>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <CardTitle className="text-xl text-[#150C33]">Partner Orientation &amp; Activation Checklist</CardTitle>
-              <CardDescription>
-                Complete all link-activation steps to unlock live referral tracking.
-              </CardDescription>
-            </div>
-            <Badge variant={summary.partnerStatus === "active" ? "mint" : "lavender"} className="capitalize">
-              Account: {summary.partnerStatus}
+    <div className="mx-auto max-w-7xl space-y-6 sm:space-y-8 p-4 md:p-6 lg:p-8">
+      {/* Subpage Governance Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border/60 pb-6">
+        <div>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/partner"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Partner Overview
+            </Link>
+            <span className="text-muted-foreground/40">•</span>
+            <Badge variant="lavender" className="text-[11px] font-semibold uppercase tracking-wider">
+              Activation Gateway
             </Badge>
           </div>
+          <h1 className="mt-2 font-display text-2xl font-extrabold text-[#231651] tracking-tight sm:text-3xl">
+            Partner Orientation &amp; Activation Checklist
+          </h1>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            Complete all link-activation steps and upload government-issued KYC documents to unlock live referral tracking.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Badge
+            variant={summary.partnerStatus === "active" ? "mint" : "lavender"}
+            className="text-xs font-semibold uppercase tracking-wider px-3 py-1"
+          >
+            Account: {summary.partnerStatus}
+          </Badge>
+        </div>
+      </div>
+
+      <Card className="relative overflow-hidden rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+        <GrowthPathMotif className="pointer-events-none absolute -right-12 -top-6 h-48 w-48 text-[#613399] opacity-[0.06]" />
+        <CardHeader className="border-b pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle className="font-display text-lg text-[#150C33]">Checklist Milestones</CardTitle>
+              <CardDescription>
+                Live referral links remain paused until all mandatory milestones are verified.
+              </CardDescription>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-1.5">
+        <CardContent className="space-y-4 pt-4">
+          <div className="space-y-2">
             <div className="flex justify-between text-xs font-medium">
-              <span>Checklist Progress</span>
-              <span className="font-mono">
+              <span className="text-muted-foreground">Milestones Completed</span>
+              <span className="font-mono font-bold text-[#150C33]">
                 {summary.completedSteps}/{summary.totalSteps} ({progressPct}%)
               </span>
             </div>
-            <Progress value={progressPct} className="h-2.5" />
+            <Progress value={progressPct} className="h-2.5 rounded-full" />
           </div>
 
           <div className="space-y-3 pt-2">
@@ -196,11 +228,11 @@ export default function PartnerOnboardingPage() {
       </Card>
 
       {/* KYC Submission */}
-      <Card className="border-[#E8E3F5]">
-        <CardHeader>
+      <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+        <CardHeader className="border-b pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle className="flex items-center gap-2 text-lg text-[#150C33]">
+              <CardTitle className="flex items-center gap-2 font-display text-lg text-[#150C33]">
                 <ShieldCheck className="h-5 w-5 text-[#613399]" />
                 Partner KYC Verification
               </CardTitle>
@@ -208,7 +240,7 @@ export default function PartnerOnboardingPage() {
                 Submit your individual ID or organisation registration details for compliance verification.
               </CardDescription>
             </div>
-            <Badge variant="outline" className="capitalize">
+            <Badge variant={summary.kycStatus === "verified" ? "mint" : "outline"} className="capitalize">
               KYC: {summary.kycStatus.replace(/_/g, " ")}
             </Badge>
           </div>

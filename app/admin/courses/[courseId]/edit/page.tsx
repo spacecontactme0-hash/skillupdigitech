@@ -61,6 +61,14 @@ export default function AdminCourseEditPage() {
   const [successMessage, setSuccessMessage] = useState("")
   const [errorMessage, setErrorMessage] = useState("")
 
+  // Admission & Dynamic Pricing Engine
+  const [standardPriceNgn, setStandardPriceNgn] = useState("0")
+  const [fullPaymentPriceNgn, setFullPaymentPriceNgn] = useState("0")
+  const [instalmentTotalNgn, setInstalmentTotalNgn] = useState("0")
+  const [depositPercentage, setDepositPercentage] = useState("50")
+  const [deliveryModes, setDeliveryModes] = useState<"online" | "hybrid" | "both">("online")
+  const [isAcceptingApplications, setIsAcceptingApplications] = useState(true)
+
   useEffect(() => {
     const load = async () => {
       try {
@@ -95,6 +103,36 @@ export default function AdminCourseEditPage() {
         setPublishNow(Boolean(fetchedCourse.published))
         setApproved(Boolean(fetchedCourse.approved))
         setCategories(categoriesData.categories || [])
+
+        // Fetch admission pricing configuration
+        try {
+          const pricingRes = await fetch(`/api/admissions/pricing?courseId=${courseId}`)
+          if (pricingRes.ok) {
+            const pricingData = await pricingRes.json()
+            if (pricingData?.config) {
+              const p = pricingData.config
+              setStandardPriceNgn(String(p.standardPriceNgn || fetchedCourse.price?.NGN || 0))
+              setFullPaymentPriceNgn(String(p.fullPaymentPriceNgn || 0))
+              setInstalmentTotalNgn(String(p.instalmentTotalNgn || 0))
+              setDepositPercentage(String(p.depositPercentage || 50))
+              const modes = p.allowedDeliveryModes || ["online"]
+              if (modes.includes("online") && modes.includes("hybrid")) {
+                setDeliveryModes("both")
+              } else if (modes.includes("hybrid")) {
+                setDeliveryModes("hybrid")
+              } else {
+                setDeliveryModes("online")
+              }
+              setIsAcceptingApplications(p.isAcceptingApplications ?? true)
+            } else {
+              setStandardPriceNgn(String(fetchedCourse.price?.NGN ?? 0))
+              setFullPaymentPriceNgn(String(Math.round((fetchedCourse.price?.NGN ?? 0) * 0.9)))
+              setInstalmentTotalNgn(String(fetchedCourse.price?.NGN ?? 0))
+            }
+          }
+        } catch {
+          setStandardPriceNgn(String(fetchedCourse.price?.NGN ?? 0))
+        }
       } catch (error) {
         console.error("Failed to load course:", error)
       }
@@ -147,7 +185,30 @@ export default function AdminCourseEditPage() {
       if (!res.ok) {
         throw new Error(data.error || "Failed to update course")
       }
-      setSuccessMessage("Course updated successfully.")
+
+      // Save Admissions & Dynamic Pricing configuration
+      try {
+        await fetch("/api/admissions/pricing", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token || ""}`,
+          },
+          body: JSON.stringify({
+            courseId: course.id,
+            standardPriceNgn: Number(standardPriceNgn || priceNGN),
+            fullPaymentPriceNgn: Number(fullPaymentPriceNgn || Math.round(Number(standardPriceNgn || priceNGN) * 0.9)),
+            instalmentTotalNgn: Number(instalmentTotalNgn || standardPriceNgn || priceNGN),
+            depositPercentage: Number(depositPercentage || 50),
+            allowedDeliveryModes: deliveryModes === "both" ? ["online", "hybrid"] : [deliveryModes],
+            isAcceptingApplications,
+          }),
+        })
+      } catch (priceErr) {
+        console.error("Failed to update admissions pricing:", priceErr)
+      }
+
+      setSuccessMessage("Course and admissions pricing updated successfully.")
       setCourse(data.course)
     } catch (error: any) {
       setErrorMessage(error?.message || "Failed to update course.")
@@ -273,25 +334,111 @@ export default function AdminCourseEditPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Pricing</CardTitle>
-            <CardDescription>Set pricing for each currency</CardDescription>
+            <CardTitle>Admissions &amp; Dynamic Pricing Engine</CardTitle>
+            <CardDescription>
+              Configure standard tuition, discounted full payment, 50% instalment terms, and allowed learning delivery modes.
+            </CardDescription>
           </CardHeader>
-          <CardContent className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="price-ngn">NGN</Label>
-              <Input id="price-ngn" type="number" value={priceNGN} onChange={(e) => setPriceNGN(e.target.value)} />
+          <CardContent className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="standard-price-ngn">Standard Tuition (₦) *</Label>
+                <Input
+                  id="standard-price-ngn"
+                  type="number"
+                  value={standardPriceNgn}
+                  onChange={(e) => {
+                    setStandardPriceNgn(e.target.value)
+                    setPriceNGN(e.target.value)
+                    const val = Number(e.target.value) || 0
+                    setFullPaymentPriceNgn(String(Math.round(val * 0.9)))
+                    setInstalmentTotalNgn(String(val))
+                  }}
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="full-payment-ngn">Full Payment Discounted (₦)</Label>
+                <Input
+                  id="full-payment-ngn"
+                  type="number"
+                  value={fullPaymentPriceNgn}
+                  onChange={(e) => setFullPaymentPriceNgn(e.target.value)}
+                />
+                <span className="text-[11px] text-muted-foreground">Default: 10% discount</span>
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="instalment-total-ngn">Instalment Total (₦)</Label>
+                <Input
+                  id="instalment-total-ngn"
+                  type="number"
+                  value={instalmentTotalNgn}
+                  onChange={(e) => setInstalmentTotalNgn(e.target.value)}
+                />
+                <span className="text-[11px] text-muted-foreground">Full price without discount</span>
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="deposit-pct">Deposit Percentage (%)</Label>
+                <Input
+                  id="deposit-pct"
+                  type="number"
+                  min={10}
+                  max={90}
+                  value={depositPercentage}
+                  onChange={(e) => setDepositPercentage(e.target.value)}
+                />
+                <span className="text-[11px] text-muted-foreground">Default: 50%</span>
+              </div>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="price-usd">USD</Label>
-              <Input id="price-usd" type="number" value={priceUSD} onChange={(e) => setPriceUSD(e.target.value)} />
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t">
+              <div className="grid gap-2">
+                <Label>Allowed Delivery Modes *</Label>
+                <Select
+                  value={deliveryModes}
+                  onValueChange={(val: "online" | "hybrid" | "both") => setDeliveryModes(val)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select delivery modes" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="online">100% Online Only</SelectItem>
+                    <SelectItem value="hybrid">Hybrid Only (Enugu Learning Centre &amp; Online)</SelectItem>
+                    <SelectItem value="both">Both Online &amp; Hybrid</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex flex-col justify-end">
+                <label className="flex items-center gap-2 text-sm font-medium cursor-pointer p-2 border rounded-lg hover:bg-muted/30">
+                  <input
+                    type="checkbox"
+                    checked={isAcceptingApplications}
+                    onChange={(e) => setIsAcceptingApplications(e.target.checked)}
+                    className="h-4 w-4"
+                  />
+                  <span>Accepting Admissions Applications for this Course</span>
+                </label>
+              </div>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="price-eur">EUR</Label>
-              <Input id="price-eur" type="number" value={priceEUR} onChange={(e) => setPriceEUR(e.target.value)} />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="price-gbp">GBP</Label>
-              <Input id="price-gbp" type="number" value={priceGBP} onChange={(e) => setPriceGBP(e.target.value)} />
+
+            <div className="pt-4 border-t">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                International Currencies Reference
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="price-usd">USD ($)</Label>
+                  <Input id="price-usd" type="number" value={priceUSD} onChange={(e) => setPriceUSD(e.target.value)} />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="price-eur">EUR (€)</Label>
+                  <Input id="price-eur" type="number" value={priceEUR} onChange={(e) => setPriceEUR(e.target.value)} />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="price-gbp">GBP (£)</Label>
+                  <Input id="price-gbp" type="number" value={priceGBP} onChange={(e) => setPriceGBP(e.target.value)} />
+                </div>
+              </div>
             </div>
           </CardContent>
         </Card>

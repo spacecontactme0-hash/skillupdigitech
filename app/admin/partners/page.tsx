@@ -39,7 +39,7 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
-import { MotifLoadingState } from "@/components/brand/motifs"
+import { ConnectedThinkingMotif, MotifLoadingState } from "@/components/brand/motifs"
 import { MetricCard } from "@/components/skillup/metric-card"
 import { useToast } from "@/hooks/use-toast"
 import { useAuthStore } from "@/lib/store"
@@ -167,79 +167,142 @@ export default function AdminPartnersPage() {
   const venueEligiblePartners = (data.partners || []).filter((p: any) => p.approvedModels?.includes("venue"))
 
   return (
-    <div className="space-y-6">
-      {/* Top Actions & KPI Summary */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-xl font-bold">Partner Ecosystem Oversight</h2>
-          <p className="text-sm text-muted-foreground">
-            Manage partner accounts, KYC, venue campus links, 20+ quotes, attribution overrides, rules, and disputes.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link href="/admin/partners/applications">
-              Applications Queue ({data.summary.pendingApplications})
-            </Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/admin/partners/payouts">Payouts & Batches</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <a href="/api/admin/partners/export?type=liability">
-              <Download className="mr-1.5 h-4 w-4" />
-              Liability CSV
-            </a>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <a href="/api/admin/partners/export?type=ledger">
-              <Download className="mr-1.5 h-4 w-4" />
-              Sanitized Ledger CSV
-            </a>
-          </Button>
-        </div>
-      </div>
+    <div className="mx-auto max-w-7xl space-y-6 sm:space-y-8 p-4 md:p-6 lg:p-8">
+      {/* ================= EXECUTIVE PARTNER HERO ================= */}
+      <section className="relative overflow-hidden rounded-3xl bg-skillup-hero p-6 text-white shadow-[var(--shadow-lifted)] sm:p-8">
+        <ConnectedThinkingMotif className="pointer-events-none absolute inset-0 h-full w-full text-[#D6FFF6] opacity-[0.09]" />
+        <div className="relative z-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2">
+              <Badge variant="mint" className="text-xs font-bold uppercase tracking-wider">
+                Partner Ecosystem Console
+              </Badge>
+              <Badge variant="outline" className="border-white/25 text-white/90 text-xs">
+                Network Governance
+              </Badge>
+            </div>
+            <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl md:text-4xl">
+              Partner Ecosystem Oversight
+            </h1>
+            <p className="max-w-2xl text-sm leading-relaxed text-[#E8E3F5]/90">
+              Manage affiliate partner accounts, KYC verifications, campus venue partnerships, corporate group quotes,
+              multi-tier attributions, and commission disputes.
+            </p>
+          </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard
-          title="Active Partners"
-          value={`${data.summary.activePartners} / ${data.summary.totalPartners}`}
-          icon={Handshake}
-          helperText={`${data.summary.pendingApplications} applications awaiting review`}
-        />
-        <MetricCard
-          title="KYC & Disputes Queue"
-          value={`${data.summary.pendingKyc} KYC · ${data.summary.openDisputes} Disputes`}
-          icon={ShieldCheck}
-          toneClass="text-amber-600"
-          helperText="Compliance & 14-day statement checks"
-        />
-        <MetricCard
-          title="Accrued Commissions"
-          value={formatNgn(data.summary.liabilityTotals.accruedNgn)}
-          icon={Coins}
-          helperText={`Pending: ${formatNgn(data.summary.liabilityTotals.pendingNgn)}`}
-        />
-        <MetricCard
-          title="Available Wallet Liability"
-          value={formatNgn(data.summary.liabilityTotals.availableNgn)}
-          icon={CheckCircle2}
-          toneClass="text-emerald-600"
-          helperText={`Settled: ${formatNgn(data.summary.liabilityTotals.paidOutNgn)}`}
-        />
-      </div>
+          <div className="flex flex-wrap gap-2.5">
+            <Button variant="mint" size="lg" asChild className="min-h-11 rounded-2xl text-xs sm:text-sm font-semibold">
+              <Link href="/admin/partners/applications">
+                <Users className="h-4 w-4 mr-1.5" />
+                Applications Queue ({data.summary.pendingApplications})
+              </Link>
+            </Button>
+            <Button variant="outline-dark" size="lg" asChild className="min-h-11 rounded-2xl text-xs sm:text-sm">
+              <Link href="/admin/partners/payouts">
+                <Coins className="h-4 w-4 mr-1.5" />
+                Payouts &amp; Batches
+              </Link>
+            </Button>
+            <Button variant="outline-dark" size="lg" asChild className="min-h-11 rounded-2xl text-xs sm:text-sm">
+              <a href="/api/admin/partners/export?type=liability">
+                <Download className="mr-1.5 h-4 w-4" />
+                Liability CSV
+              </a>
+            </Button>
+            <Button variant="outline-dark" size="lg" asChild className="min-h-11 rounded-2xl text-xs sm:text-sm">
+              <a href="/api/admin/partners/export?type=ledger">
+                <Download className="mr-1.5 h-4 w-4" />
+                Sanitized Ledger
+              </a>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* ================= CANONICAL PARTNER KPIS ================= */}
+      <section aria-label="Partner Ecosystem KPIs" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Active Partners
+            </CardTitle>
+            <Handshake className="h-4 w-4 text-[#613399]" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#231651]">
+              {data.summary.activePartners}{" "}
+              <span className="text-base font-normal text-muted-foreground">/ {data.summary.totalPartners}</span>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {data.summary.pendingApplications} applications awaiting review
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              KYC &amp; Disputes Queue
+            </CardTitle>
+            <ShieldCheck className="h-4 w-4 text-amber-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#231651]">
+              {data.summary.pendingKyc} <span className="text-sm font-semibold text-muted-foreground">KYC</span> ·{" "}
+              {data.summary.openDisputes} <span className="text-sm font-semibold text-muted-foreground">Disputes</span>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">Compliance checks &amp; 14-day statement review</p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Accrued Commissions
+            </CardTitle>
+            <Coins className="h-4 w-4 text-[#613399]" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#231651]">
+              {formatNgn(data.summary.liabilityTotals.accruedNgn)}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Pending release hold: {formatNgn(data.summary.liabilityTotals.pendingNgn)}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Available Wallet Liability
+            </CardTitle>
+            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#0A5C4A]">
+              {formatNgn(data.summary.liabilityTotals.availableNgn)}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Settled to date: {formatNgn(data.summary.liabilityTotals.paidOutNgn)}
+            </p>
+          </CardContent>
+        </Card>
+      </section>
 
       <Tabs defaultValue="partners" className="space-y-4">
-        <TabsList className="flex h-auto flex-wrap justify-start gap-1">
-          <TabsTrigger value="partners">Directory ({data.partners.length})</TabsTrigger>
-          <TabsTrigger value="kyc">KYC Queue ({data.summary.pendingKyc})</TabsTrigger>
-          <TabsTrigger value="venues">Venue Campuses ({data.campuses.length})</TabsTrigger>
-          <TabsTrigger value="quotes">Group Quotes ({data.quotes.length})</TabsTrigger>
-          <TabsTrigger value="attributions">Attributions ({data.attributions.length})</TabsTrigger>
-          <TabsTrigger value="disputes">Disputes ({data.disputes.length})</TabsTrigger>
-          <TabsTrigger value="rules">Rules & Settings</TabsTrigger>
-          <TabsTrigger value="resources">Marketing Kit</TabsTrigger>
-        </TabsList>
+        <div className="rounded-2xl border border-border/80 bg-card p-1.5 shadow-[var(--shadow-soft)]">
+          <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 bg-transparent p-0">
+            <TabsTrigger value="partners" className="rounded-xl px-3.5 py-2 font-medium">Directory ({data.partners.length})</TabsTrigger>
+            <TabsTrigger value="kyc" className="rounded-xl px-3.5 py-2 font-medium">KYC Queue ({data.summary.pendingKyc})</TabsTrigger>
+            <TabsTrigger value="venues" className="rounded-xl px-3.5 py-2 font-medium">Venue Campuses ({data.campuses.length})</TabsTrigger>
+            <TabsTrigger value="quotes" className="rounded-xl px-3.5 py-2 font-medium">Group Quotes ({data.quotes.length})</TabsTrigger>
+            <TabsTrigger value="attributions" className="rounded-xl px-3.5 py-2 font-medium">Attributions ({data.attributions.length})</TabsTrigger>
+            <TabsTrigger value="disputes" className="rounded-xl px-3.5 py-2 font-medium">Disputes ({data.disputes.length})</TabsTrigger>
+            <TabsTrigger value="rules" className="rounded-xl px-3.5 py-2 font-medium">Rules &amp; Settings</TabsTrigger>
+            <TabsTrigger value="resources" className="rounded-xl px-3.5 py-2 font-medium">Marketing Kit</TabsTrigger>
+          </TabsList>
+        </div>
 
         {/* 1. Directory */}
         <TabsContent value="partners">

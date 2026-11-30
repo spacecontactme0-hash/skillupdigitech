@@ -70,7 +70,8 @@ export function StudentSignupForm() {
     }
   }, [refParam])
 
-  const [name, setName] = useState("")
+  const [firstName, setFirstName] = useState("")
+  const [lastName, setLastName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
@@ -89,10 +90,15 @@ export function StudentSignupForm() {
     setError("")
     setExistingAccountEmail(null)
 
-    if (name.trim().length < 2) {
-      setError("Please enter your full name.")
+    if (firstName.trim().length < 2) {
+      setError("Please enter your first name.")
       return
     }
+    if (lastName.trim().length < 2) {
+      setError("Please enter your last name.")
+      return
+    }
+    const fullName = `${firstName.trim()} ${lastName.trim()}`
     if (password.length < 6) {
       setError("Password must be at least 6 characters.")
       return
@@ -114,7 +120,9 @@ export function StudentSignupForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           registrationType: "online",
-          name: name.trim(),
+          name: fullName,
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
           email: email.trim().toLowerCase(),
           password,
           confirmPassword: password,
@@ -286,18 +294,33 @@ export function StudentSignupForm() {
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="student-name">Full Name</Label>
-            <Input
-              id="student-name"
-              type="text"
-              autoComplete="name"
-              placeholder="e.g. Chinedu Okafor"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              disabled={loading}
-            />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="student-first-name">First Name</Label>
+              <Input
+                id="student-first-name"
+                type="text"
+                autoComplete="given-name"
+                placeholder="e.g. Nelson"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                required
+                disabled={loading}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="student-last-name">Last Name</Label>
+              <Input
+                id="student-last-name"
+                type="text"
+                autoComplete="family-name"
+                placeholder="e.g. Nwatu"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                required
+                disabled={loading}
+              />
+            </div>
           </div>
 
           <div className="space-y-1.5">

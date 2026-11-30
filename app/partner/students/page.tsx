@@ -1,8 +1,10 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Search, Users } from "lucide-react"
+import Link from "next/link"
+import { ArrowLeft, CheckCircle2, Clock, GraduationCap, Search, Users } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
@@ -59,58 +61,121 @@ export default function PartnerStudentsPage() {
   }, [statusFilter, search, token, toast])
 
   return (
-    <div className="space-y-6 p-4 md:p-8">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground">Total Attributed</p>
-            <p className="mt-1 font-display text-2xl font-bold">{counts.total}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground">Unpaid</p>
-            <p className="mt-1 font-display text-2xl font-bold text-muted-foreground">{counts.unpaid}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground">Partially Paid (50% Deposit)</p>
-            <p className="mt-1 font-display text-2xl font-bold text-amber-600">{counts.partiallyPaid}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground">Fully Paid (100%)</p>
-            <p className="mt-1 font-display text-2xl font-bold text-[#0A5C4A]">{counts.paid}</p>
-          </CardContent>
-        </Card>
+    <div className="mx-auto max-w-7xl space-y-6 sm:space-y-8 p-4 md:p-6 lg:p-8">
+      {/* Subpage Governance Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border/60 pb-6">
+        <div>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/partner"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Partner Overview
+            </Link>
+            <span className="text-muted-foreground/40">•</span>
+            <Badge variant="lavender" className="text-[11px] font-semibold uppercase tracking-wider">
+              Student Roster
+            </Badge>
+          </div>
+          <h1 className="mt-2 font-display text-2xl font-extrabold text-[#231651] tracking-tight sm:text-3xl">
+            Referred Students &amp; Instalment Progress
+          </h1>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            Privacy-safe learner roster. Fully paid students advance your monthly marginal bracket volume and unlock
+            higher commission tiers.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button asChild variant="outline" size="sm" className="rounded-xl">
+            <Link href="/partner/brackets">Marginal Brackets</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm" className="rounded-xl">
+            <Link href="/partner/earnings">Commission Ledger</Link>
+          </Button>
+        </div>
       </div>
 
-      <Card className="border-[#E8E3F5]">
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* Primary KPI Grid */}
+      <section aria-label="Student Roster KPIs" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Total Attributed
+            </CardTitle>
+            <Users className="h-4 w-4 text-[#613399]" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#231651]">{counts.total}</div>
+            <p className="mt-1 text-xs text-muted-foreground">Registered via your tracking links</p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Unpaid / Free Trial
+            </CardTitle>
+            <Clock className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-muted-foreground">{counts.unpaid}</div>
+            <p className="mt-1 text-xs text-muted-foreground">Awaiting tuition deposit</p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Partially Paid (50%)
+            </CardTitle>
+            <GraduationCap className="h-4 w-4 text-amber-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-amber-600">{counts.partiallyPaid}</div>
+            <p className="mt-1 text-xs text-muted-foreground">Proportional deposit commission active</p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Fully Paid (100%)
+            </CardTitle>
+            <CheckCircle2 className="h-4 w-4 text-[#0A5C4A]" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#0A5C4A]">{counts.paid}</div>
+            <p className="mt-1 text-xs text-muted-foreground">Counts toward monthly marginal bracket</p>
+          </CardContent>
+        </Card>
+      </section>
+
+      <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)] overflow-hidden">
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b pb-4">
           <div>
-            <CardTitle className="flex items-center gap-2 text-lg text-[#150C33]">
+            <CardTitle className="flex items-center gap-2 font-display text-lg text-[#150C33]">
               <Users className="h-5 w-5 text-[#613399]" />
-              Referred Students &amp; Instalment Progress
+              Attributed Learners Roster
             </CardTitle>
             <CardDescription>
-              Privacy-safe student tracking. Only 100% paid learners advance your monthly marginal bracket volume.
+              Privacy-safe student tracking with real-time tuition installment progress.
             </CardDescription>
           </div>
 
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <div className="relative w-full sm:w-60">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <div className="flex flex-col gap-2.5 sm:flex-row">
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                className="pl-9"
+                aria-label="Search referred students by name or reference"
+                className="h-11 rounded-xl border-border pl-10"
                 placeholder="Search student ref or name..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full sm:w-48">
+              <SelectTrigger className="h-11 w-full rounded-xl border-border sm:w-48">
                 <SelectValue placeholder="Filter status" />
               </SelectTrigger>
               <SelectContent>

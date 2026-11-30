@@ -135,11 +135,11 @@ export function getPostVerificationRoute(role: string | undefined, requestedRedi
     return safeRequestedRedirect
   }
 
-  if (flags.postVerifyWelcome) {
-    if (normalizedRole === "student") {
-      return "/welcome/student"
-    }
+  if (normalizedRole === "student") {
+    return "/admissions/programmes"
+  }
 
+  if (flags.postVerifyWelcome) {
     if (normalizedRole === "instructor") {
       return "/welcome/instructor"
     }

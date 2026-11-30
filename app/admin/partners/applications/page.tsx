@@ -205,58 +205,113 @@ export default function AdminPartnerApplicationsPage() {
   }
 
   return (
-    <div className="space-y-6 p-6 md:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="mx-auto max-w-7xl space-y-6 sm:space-y-8 p-4 md:p-6 lg:p-8">
+      {/* Subpage Governance Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border/60 pb-6">
         <div>
-          <Link href="/admin" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="h-4 w-4" />
-            Back to Admin Dashboard
-          </Link>
-          <h1 className="mt-2 font-display text-2xl font-bold text-[#150C33] md:text-3xl">
+          <div className="flex items-center gap-2">
+            <Link
+              href="/admin/partners"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Partner Console
+            </Link>
+            <span className="text-muted-foreground/40">•</span>
+            <Badge variant="lavender" className="text-[11px] font-semibold uppercase tracking-wider">
+              Vetting Queue
+            </Badge>
+          </div>
+          <h1 className="mt-2 font-display text-2xl font-extrabold text-[#231651] tracking-tight sm:text-3xl">
             Partner Applications Review
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Review incoming Referral, Venue, and Institutional partner applications. Approved applicants receive
-            portal access, a unique referral code, and Brevo onboarding instructions.
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            Review incoming Referral, Venue, and Institutional partner applications. Approved applicants receive portal
+            access, an immutable referral code, and Brevo welcome onboarding.
           </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild variant="outline" size="sm" className="rounded-xl">
+            <Link href="/admin/partners">
+              <ArrowLeft className="mr-1.5 h-4 w-4" />
+              Back to Overview
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="sm" className="rounded-xl">
+            <Link href="/admin/partners/payouts">Payout Disbursements</Link>
+          </Button>
         </div>
       </div>
 
       {/* Summary KPIs */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground">Total Applications</p>
-            <p className="mt-1 font-display text-2xl font-bold">{summary.total}</p>
+      <section aria-label="Application Vetting KPIs" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Total Applications
+            </CardTitle>
+            <Handshake className="h-4 w-4 text-[#613399]" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#231651]">{summary.total}</div>
+            <p className="mt-1 text-xs text-muted-foreground">All historical applicants</p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground">Submitted</p>
-            <p className="mt-1 font-display text-2xl font-bold text-[#613399]">{summary.submitted}</p>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Submitted New
+            </CardTitle>
+            <Clock className="h-4 w-4 text-[#613399]" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#613399]">{summary.submitted}</div>
+            <p className="mt-1 text-xs text-muted-foreground">Pending initial screening</p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground">Under Review / Info Needed</p>
-            <p className="mt-1 font-display text-2xl font-bold text-amber-600">
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Under Review / Info
+            </CardTitle>
+            <Eye className="h-4 w-4 text-amber-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-amber-600">
               {summary.underReview + summary.additionalInfoRequired}
-            </p>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">In active dialog with candidate</p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground">Approved</p>
-            <p className="mt-1 font-display text-2xl font-bold text-[#0A5C4A]">{summary.approved}</p>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Approved Active
+            </CardTitle>
+            <CheckCircle2 className="h-4 w-4 text-[#0A5C4A]" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-[#0A5C4A]">{summary.approved}</div>
+            <p className="mt-1 text-xs text-muted-foreground">Active in partner directory</p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground">Rejected</p>
-            <p className="mt-1 font-display text-2xl font-bold text-destructive">{summary.rejected}</p>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Rejected
+            </CardTitle>
+            <XCircle className="h-4 w-4 text-destructive" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-display text-2xl font-extrabold text-destructive">{summary.rejected}</div>
+            <p className="mt-1 text-xs text-muted-foreground">Ineligible or duplicate submissions</p>
           </CardContent>
         </Card>
-      </div>
+      </section>
 
       {/* Filters */}
       <Card>
@@ -264,6 +319,7 @@ export default function AdminPartnerApplicationsPage() {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
+              aria-label="Search by applicant, organisation, email, city, or state"
               className="pl-9"
               placeholder="Search by applicant, organisation, email, city, or state..."
               value={searchQuery}

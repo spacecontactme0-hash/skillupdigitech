@@ -4,7 +4,8 @@ import { getDB } from "@/lib/db"
 import { buildVerifyOtpRoute } from "@/lib/onboarding-flow"
 import { loginSchema } from "@/lib/validation"
 
-const REMEMBER_ME_MAX_AGE_SECONDS = 60 * 60 * 24 * 30
+const NORMAL_MAX_AGE_SECONDS = 60 * 60 * 24 // 24 hours
+const REMEMBER_ME_MAX_AGE_SECONDS = 60 * 60 * 24 * 30 // 30 days
 
 function withAuthCookie(token: string, body: unknown, remember: boolean) {
   const response = NextResponse.json(body)
@@ -13,7 +14,7 @@ function withAuthCookie(token: string, body: unknown, remember: boolean) {
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    ...(remember ? { maxAge: REMEMBER_ME_MAX_AGE_SECONDS } : {}),
+    maxAge: remember ? REMEMBER_ME_MAX_AGE_SECONDS : NORMAL_MAX_AGE_SECONDS,
   })
   return response
 }
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
     }
 
     const validated = parsed.data
-    const remember = body?.remember === true
+    const remember = body?.remember === true || body?.rememberMe === true
 
     const result = await authService.login(validated.email, validated.password)
 

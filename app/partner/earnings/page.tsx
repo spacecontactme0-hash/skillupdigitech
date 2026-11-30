@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Coins, Flag, Loader2 } from "lucide-react"
+import Link from "next/link"
+import { ArrowLeft, CheckCircle2, Clock, Coins, Flag, Loader2, RotateCcw, Wallet } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -100,56 +101,131 @@ export default function PartnerEarningsPage() {
   const { wallet, disputeWindowDays, entries } = data
 
   return (
-    <div className="space-y-6 p-4 md:p-8">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground">Commission Accrued</p>
-            <p className="mt-1 font-mono text-lg font-bold text-[#150C33]">{formatNgn(wallet.accruedNgn)}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground">Pending Hold</p>
-            <p className="mt-1 font-mono text-lg font-bold text-amber-700">{formatNgn(wallet.pendingNgn)}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground">Available Balance</p>
-            <p className="mt-1 font-mono text-lg font-bold text-[#0A5C4A]">{formatNgn(wallet.availableNgn)}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground">Awaiting Payout</p>
-            <p className="mt-1 font-mono text-lg font-bold text-[#613399]">
-              {formatNgn(wallet.withdrawalRequestedNgn)}
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground">Total Paid Out</p>
-            <p className="mt-1 font-mono text-lg font-bold text-[#231651]">{formatNgn(wallet.paidOutNgn)}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground">Reversed</p>
-            <p className="mt-1 font-mono text-lg font-bold text-destructive">{formatNgn(wallet.reversedNgn)}</p>
-          </CardContent>
-        </Card>
+    <div className="mx-auto max-w-7xl space-y-6 sm:space-y-8 p-4 md:p-6 lg:p-8">
+      {/* Subpage Governance Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border/60 pb-6">
+        <div>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/partner"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Partner Overview
+            </Link>
+            <span className="text-muted-foreground/40">•</span>
+            <Badge variant="lavender" className="text-[11px] font-semibold uppercase tracking-wider">
+              Financial Ledger
+            </Badge>
+          </div>
+          <h1 className="mt-2 font-display text-2xl font-extrabold text-[#231651] tracking-tight sm:text-3xl">
+            Commission Earnings &amp; Ledger
+          </h1>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            Immutable financial audit ledger of accrued, locked, available, and settled commission payouts.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button asChild variant="cta" size="sm" className="rounded-xl font-semibold">
+            <Link href="/partner/payouts">
+              <Wallet className="mr-1.5 h-4 w-4" />
+              Request Withdrawal
+            </Link>
+          </Button>
+        </div>
       </div>
 
-      <Card className="border-[#E8E3F5]">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg text-[#150C33]">
+      {/* Primary KPI Grid */}
+      <section aria-label="Wallet Breakdown KPIs" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Accrued
+            </CardTitle>
+            <Coins className="h-4 w-4 text-[#613399]" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-mono text-xl font-bold text-[#150C33]">{formatNgn(wallet.accruedNgn)}</div>
+            <p className="mt-1 text-[11px] text-muted-foreground">Lifetime gross earned</p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Pending Hold
+            </CardTitle>
+            <Clock className="h-4 w-4 text-amber-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-mono text-xl font-bold text-amber-700">{formatNgn(wallet.pendingNgn)}</div>
+            <p className="mt-1 text-[11px] text-muted-foreground">14-day lockup buffer</p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Available
+            </CardTitle>
+            <CheckCircle2 className="h-4 w-4 text-[#0A5C4A]" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-mono text-xl font-bold text-[#0A5C4A]">{formatNgn(wallet.availableNgn)}</div>
+            <p className="mt-1 text-[11px] text-muted-foreground">Eligible for payout</p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              In-Flight
+            </CardTitle>
+            <Wallet className="h-4 w-4 text-[#613399]" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-mono text-xl font-bold text-[#613399]">
+              {formatNgn(wallet.withdrawalRequestedNgn)}
+            </div>
+            <p className="mt-1 text-[11px] text-muted-foreground">Awaiting batch transfer</p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Paid Out
+            </CardTitle>
+            <CheckCircle2 className="h-4 w-4 text-[#231651]" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-mono text-xl font-bold text-[#231651]">{formatNgn(wallet.paidOutNgn)}</div>
+            <p className="mt-1 text-[11px] text-muted-foreground">Disbursed to bank</p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)]">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Reversed
+            </CardTitle>
+            <RotateCcw className="h-4 w-4 text-destructive" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-mono text-xl font-bold text-destructive">{formatNgn(wallet.reversedNgn)}</div>
+            <p className="mt-1 text-[11px] text-muted-foreground">Refunds &amp; chargebacks</p>
+          </CardContent>
+        </Card>
+      </section>
+
+      <Card className="rounded-2xl border-border bg-card shadow-[var(--shadow-soft)] overflow-hidden">
+        <CardHeader className="border-b pb-4">
+          <CardTitle className="flex items-center gap-2 font-display text-lg text-[#150C33]">
             <Coins className="h-5 w-5 text-[#613399]" />
             Immutable Commission Ledger ({entries.length})
           </CardTitle>
           <CardDescription>
-            Discrepancies may be flagged within {disputeWindowDays} days of calculation.
+            Audit statements and dispute resolution windows ({disputeWindowDays} days from transaction event).
           </CardDescription>
         </CardHeader>
         <CardContent>

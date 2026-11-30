@@ -10,6 +10,11 @@ export function formatCurrency(amount: number, currency: "NGN" | "USD" | "EUR" |
   return `${symbols[currency]}${amount.toLocaleString()}`
 }
 
+export function formatNgn(amount: number | null | undefined): string {
+  const safeAmount = Number(amount) || 0
+  return `₦${safeAmount.toLocaleString()}`
+}
+
 export function formatDuration(minutes: number): string {
   if (minutes < 60) {
     return `${minutes}m`

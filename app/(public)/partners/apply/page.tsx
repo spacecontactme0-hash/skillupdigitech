@@ -67,7 +67,8 @@ const CHANNEL_OPTIONS = [
 ]
 
 export default function PartnerApplyPage() {
-  const [applicantName, setApplicantName] = useState("")
+  const [firstName, setFirstName] = useState("")
+  const [lastName, setLastName] = useState("")
   const [email, setEmail] = useState("")
   const [phone, setPhone] = useState("")
   const [entityType, setEntityType] = useState<PartnerEntityType>("individual")
@@ -132,6 +133,16 @@ export default function PartnerApplyPage() {
       return
     }
 
+    if (firstName.trim().length < 2) {
+      setError("First name is required")
+      return
+    }
+    if (lastName.trim().length < 2) {
+      setError("Last name is required")
+      return
+    }
+    const applicantName = `${firstName.trim()} ${lastName.trim()}`
+
     setSubmitting(true)
     try {
       const res = await fetch("/api/partners/apply", {
@@ -139,6 +150,8 @@ export default function PartnerApplyPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           applicantName,
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
           email,
           phone,
           entityType,
@@ -238,7 +251,7 @@ export default function PartnerApplyPage() {
               <Handshake className="h-5 w-5 text-[#613399]" />
               <Badge variant="lavender">Partner Application</Badge>
             </div>
-            <CardTitle className="font-display text-2xl text-[#150C33]">
+            <CardTitle as="h1" className="font-display text-2xl text-[#150C33]">
               Apply to Become a SkillUp Partner
             </CardTitle>
             <CardDescription>
@@ -297,15 +310,28 @@ export default function PartnerApplyPage() {
               {/* Contact Info */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="applicantName">Full Name (Primary Contact)</Label>
+                  <Label htmlFor="partner-first-name">First Name</Label>
                   <Input
-                    id="applicantName"
+                    id="partner-first-name"
                     required
-                    value={applicantName}
-                    onChange={(e) => setApplicantName(e.target.value)}
-                    placeholder="e.g. Chinedu Okafor"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    placeholder="e.g. Nelson"
                   />
                 </div>
+                <div className="space-y-2">
+                  <Label htmlFor="partner-last-name">Last Name</Label>
+                  <Input
+                    id="partner-last-name"
+                    required
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    placeholder="e.g. Nwatu"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="email">Dedicated Partner Email Address</Label>
                   <Input
@@ -478,6 +504,7 @@ export default function PartnerApplyPage() {
                   ))}
                 </div>
                 <Input
+                  aria-label="Optional other promotional channel"
                   value={customChannel}
                   onChange={(e) => setCustomChannel(e.target.value)}
                   placeholder="Optional other channel (e.g. Campus radio, Alumni Slack)"
