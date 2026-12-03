@@ -21,7 +21,7 @@ export const ONSITE_TRAINING = {
     process.env.NEXT_PUBLIC_ONSITE_TRAINING_PAYMENT_URL ||
     "/contact?subject=Enugu%20Cohort%20Admissions",
   paymentProviderHint: "Paystack (Full or Installment Plans)",
-  supportPhone: "09030910091",
+  supportPhone: "08159108862",
 } as const
 
 export const ONLINE_TRAINING = {

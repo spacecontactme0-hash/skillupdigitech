@@ -449,7 +449,7 @@ export async function runCatalogSeed(options: { dryRun?: boolean } = {}) {
           "14 Garden Avenue, GRA, Enugu",
           "Enugu",
           "Enugu State",
-          "09030910091",
+          "08159108862",
           "enugu@skillup-digitech.com.ng",
           JSON.stringify(["electricity_backup", "solar_inverter", "student_wifi", "air_conditioning"]),
         ]

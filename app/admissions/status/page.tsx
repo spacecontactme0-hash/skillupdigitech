@@ -21,6 +21,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { MotifLoadingState } from "@/components/brand/motifs"
+import { WhatsAppCommunityCard } from "@/components/skillup/whatsapp-community-card"
 import { clientLogout } from "@/lib/client-logout"
 import { useAuthStore } from "@/lib/store"
 import { formatNgn } from "@/lib/utils/format"
@@ -463,6 +464,13 @@ export default function AdmissionStatusPage() {
             </Button>
           </div>
         )}
+
+        <WhatsAppCommunityCard
+          tone="dark"
+          compact
+          className="mt-6"
+          description="Join our WhatsApp community and follow the SkillUp-Digitech channel for updates while your admission or scholarship request is being reviewed, or chat with support if you need help."
+        />
       </main>
 
       {/* Footer */}

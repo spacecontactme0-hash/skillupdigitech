@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label"
 import { Progress } from "@/components/ui/progress"
 import { Textarea } from "@/components/ui/textarea"
 import { GrowthPathMotif, MotifLoadingState } from "@/components/brand/motifs"
+import { WhatsAppCommunityCard } from "@/components/skillup/whatsapp-community-card"
 import { getRoleHomePath } from "@/lib/role-routing"
 import { useAuthStore } from "@/lib/store"
 
@@ -460,6 +461,12 @@ export default function InstructorWelcomePage() {
               </div>
             </div>
           )}
+
+          <WhatsAppCommunityCard
+            compact
+            className="mt-6"
+            description="Follow the SkillUp-Digitech channel on WhatsApp for faculty updates while your profile and courses are reviewed, or chat with support if you need help."
+          />
         </CardContent>
       </Card>
     </div>

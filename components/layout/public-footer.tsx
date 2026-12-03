@@ -1,10 +1,12 @@
 "use client"
 
 import Link from "next/link"
-import { Building2, ShieldCheck } from "lucide-react"
+import { Building2, MessageCircle, ShieldCheck, Users } from "lucide-react"
 import { Logo } from "@/components/ui/logo"
 import { ConnectedThinkingMotif } from "@/components/brand/motifs"
+import { useSupportContact } from "@/hooks/use-support-contact"
 import { getAcademyDescription, getAcademyName } from "@/lib/brand-config"
+import { buildWhatsAppChatUrl } from "@/lib/community-config"
 import { usePreferencesStore } from "@/lib/store"
 import type { Currency } from "@/lib/types"
 
@@ -14,6 +16,11 @@ export function PublicFooter() {
   const year = new Date().getFullYear()
   const academyName = getAcademyName()
   const { currency, setCurrency, setCurrencySelected } = usePreferencesStore()
+  const { whatsappSupportNumber, whatsappChannelUrl } = useSupportContact()
+  const whatsappChatUrl = buildWhatsAppChatUrl(
+    whatsappSupportNumber,
+    "Hello SkillUp Support, I need help with SkillUp Digitech Academy.",
+  )
 
   return (
     <footer className="relative overflow-hidden border-t border-white/10 bg-[#150C33] text-white">
@@ -84,6 +91,28 @@ export function PublicFooter() {
                 <Link href="/contact" className="transition-colors hover:text-white">
                   Contact &amp; Campus Visit
                 </Link>
+              </li>
+              <li>
+                <a
+                  href={whatsappChannelUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
+                >
+                  <Users className="h-3.5 w-3.5 text-[#D6FFF6]" />
+                  Join Our Community
+                </a>
+              </li>
+              <li>
+                <a
+                  href={whatsappChatUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
+                >
+                  <MessageCircle className="h-3.5 w-3.5 text-[#D6FFF6]" />
+                  Need help? Chat with support ({whatsappSupportNumber})
+                </a>
               </li>
               <li>
                 <Link href="/verify" className="inline-flex items-center gap-1.5 font-semibold text-[#D6FFF6] hover:underline">

@@ -5,9 +5,14 @@
 
 import { getBrevoConfig } from "../client"
 import { WelcomeEmailRole } from "../types"
-import { renderEmailLayout, renderPrimaryButton } from "./base"
+import { renderEmailLayout, renderPrimaryButton, renderWhatsAppCommunitySection } from "./base"
 
-export function renderWelcomeEmail(params: { name: string; role?: string }): { subject: string; html: string; text: string } {
+export function renderWelcomeEmail(params: {
+  name: string
+  role?: string
+  whatsappSupportNumber?: string
+  whatsappChannelUrl?: string
+}): { subject: string; html: string; text: string } {
   const { appUrl, senderName } = getBrevoConfig()
 
   const role: WelcomeEmailRole =
@@ -110,6 +115,19 @@ export function renderWelcomeEmail(params: { name: string; role?: string }): { s
   }
 
   const selected = content[role]
+  const communityNoteByRole: Partial<Record<WelcomeEmailRole, string>> = {
+    student:
+      "Join our WhatsApp group/channel and follow for updates while your onboarding and cohort requests are being reviewed.",
+    instructor:
+      "Join our WhatsApp group/channel and follow for updates while your faculty profile and course submissions are being reviewed.",
+    partner:
+      "Join our WhatsApp group/channel and follow for updates while your partner onboarding and KYC details are being reviewed.",
+  }
+  const community = renderWhatsAppCommunitySection({
+    contextNote: communityNoteByRole[role],
+    whatsappSupportNumber: params.whatsappSupportNumber,
+    whatsappChannelUrl: params.whatsappChannelUrl,
+  })
 
   const highlightsHtml = selected.highlights
     .map(
@@ -137,6 +155,8 @@ export function renderWelcomeEmail(params: { name: string; role?: string }): { s
       </ul>
     </div>
 
+    ${community.html}
+
     <p style="margin: 20px 0 0 0; font-size: 14px; color: #475569;">
       ${selected.closing}
     </p>
@@ -150,7 +170,7 @@ export function renderWelcomeEmail(params: { name: string; role?: string }): { s
     preheader: selected.intro.slice(0, 120),
   })
 
-  const text = `${selected.title}\n\n${selected.intro}\n\nAccess your workspace: ${selected.buttonUrl}\n\n${selected.closing}`
+  const text = `${selected.title}\n\n${selected.intro}\n\nAccess your workspace: ${selected.buttonUrl}\n\n${community.text}\n\n${selected.closing}`
 
   return { subject: selected.subject, html, text }
 }

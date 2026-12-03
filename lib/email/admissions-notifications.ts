@@ -10,8 +10,23 @@
  * 6. Instructor Application Received & Approval with One-Time Magic Link
  */
 
+import { getAdminSettings } from "@/lib/admin-settings"
 import { sendTransactionalEmail } from "./service"
 import { resolveAppUrl } from "./client"
+import { renderWhatsAppCommunitySection } from "./templates/base"
+
+async function getCommunitySection(contextNote: string) {
+  try {
+    const settings = await getAdminSettings()
+    return renderWhatsAppCommunitySection({
+      contextNote,
+      whatsappSupportNumber: settings.whatsappSupportNumber,
+      whatsappChannelUrl: settings.whatsappChannelUrl,
+    })
+  } catch {
+    return renderWhatsAppCommunitySection({ contextNote })
+  }
+}
 
 export async function sendApplicationAcknowledgedEmail(params: {
   to: string
@@ -28,6 +43,9 @@ export async function sendApplicationAcknowledgedEmail(params: {
   cohortCommencementDate?: string | null
 }) {
   const appUrl = resolveAppUrl()
+  const community = await getCommunitySection(
+    "Join our WhatsApp group/channel and follow for updates while your admission or scholarship request is being reviewed.",
+  )
   const htmlContent = `
     <!DOCTYPE html>
     <html>
@@ -103,6 +121,8 @@ export async function sendApplicationAcknowledgedEmail(params: {
             <strong>Next Steps:</strong> ${params.expectedNextSteps}
           </div>
 
+          ${community.html}
+
           <p>Please keep this application reference handy for tracking your cohort enrollment.</p>
         </div>
         <div class="footer">
@@ -132,6 +152,9 @@ export async function sendAdmissionConfirmedEmail(params: {
 }) {
   const appUrl = resolveAppUrl()
   const accessUrl = `${appUrl}/api/auth/magic-link?token=${params.magicToken}`
+  const community = await getCommunitySection(
+    "Join the SkillUp-Digitech WhatsApp group/channel and follow for cohort schedules, onboarding announcements, and support.",
+  )
 
   const htmlContent = `
     <!DOCTYPE html>
@@ -179,6 +202,8 @@ export async function sendAdmissionConfirmedEmail(params: {
             <a href="${accessUrl}" class="cta-btn">Access Student Dashboard &rarr;</a>
           </div>
 
+          ${community.html}
+
           <div class="security-notice">
             <strong>Security Notice:</strong> This single-use access link is cryptographically tied to your student account and expires in 48 hours. If you did not apply for this programme, please contact admissions@skillup-digitech.com.ng immediately.
           </div>
@@ -206,6 +231,9 @@ export async function sendScholarshipApprovedEmail(params: {
   applicationFeeNgn: number
   feePaymentUrl: string
 }) {
+  const community = await getCommunitySection(
+    "Join the SkillUp-Digitech WhatsApp group/channel and follow for updates while you complete your scholarship activation.",
+  )
   const htmlContent = `
     <!DOCTYPE html>
     <html>
@@ -247,6 +275,7 @@ export async function sendScholarshipApprovedEmail(params: {
           </div>
 
           <p>Upon verification of your payment, your admission will be finalized and your learning dashboard credentials will be issued immediately.</p>
+          ${community.html}
         </div>
         <div class="footer">
           &copy; ${new Date().getFullYear()} SkillUp Digitech Academy &bull; 14 Garden Avenue, GRA, Enugu, Nigeria.
@@ -271,6 +300,9 @@ export async function sendScholarshipRejectedEmail(params: {
   rejectionReason?: string | null
 }) {
   const appUrl = resolveAppUrl()
+  const community = await getCommunitySection(
+    "Join our WhatsApp group/channel and follow for updates while your admission or scholarship request is being reviewed.",
+  )
   const htmlContent = `
     <!DOCTYPE html>
     <html>
@@ -327,6 +359,9 @@ export async function sendInstructorApprovedEmail(params: {
 }) {
   const appUrl = resolveAppUrl()
   const accessUrl = `${appUrl}/api/auth/magic-link?token=${params.magicToken}`
+  const community = await getCommunitySection(
+    "Join the SkillUp-Digitech WhatsApp group/channel and follow for faculty updates while your courses and onboarding are reviewed.",
+  )
 
   const htmlContent = `
     <!DOCTYPE html>
@@ -361,6 +396,8 @@ export async function sendInstructorApprovedEmail(params: {
           <div style="text-align: center;">
             <a href="${accessUrl}" class="cta-btn">Access Instructor Dashboard &rarr;</a>
           </div>
+
+          ${community.html}
 
           <p style="font-size: 12px; color: #7B7393;">This one-time link will securely authenticate your session. Please configure your instructor bank details under Settings once logged in.</p>
         </div>

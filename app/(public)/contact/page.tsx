@@ -12,9 +12,11 @@ import { SectionShell } from "@/components/skillup/section-shell"
 import { ConnectedThinkingMotif, DigitalGridMotif } from "@/components/brand/motifs"
 import { contactSchema } from "@/lib/validation"
 import { fadeUp, floating, hoverLift, maskReveal, sectionStagger, useReducedMotionSafe } from "@/lib/motion"
-import { Mail, MapPin, MessageCircle, Phone, ShieldCheck, Clock3, CircleCheckBig, Terminal, ArrowRight } from "lucide-react"
+import { Mail, MapPin, MessageCircle, Phone, ShieldCheck, Clock3, CircleCheckBig, Terminal, Users } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { useSupportContact } from "@/hooks/use-support-contact"
 import { getAcademyName } from "@/lib/brand-config"
+import { buildTelUrl, buildWhatsAppChatUrl } from "@/lib/community-config"
 
 type ContactFormData = {
   name: string
@@ -128,22 +130,33 @@ export default function ContactPage() {
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const academyName = getAcademyName()
+  const { whatsappSupportNumber, whatsappChannelUrl } = useSupportContact()
 
   const contactOptions = useMemo(
     () => [
       {
-        icon: Phone,
-        title: "Call Admissions",
-        description: "Speak directly with academic advisors during office hours.",
-        cta: "Call now",
-        href: "tel:+2349030910091",
+        icon: Users,
+        title: "Join Our Community",
+        description: "Follow the SkillUp-Digitech channel on WhatsApp for cohort updates, resources, and announcements.",
+        cta: "Follow WhatsApp Channel",
+        href: whatsappChannelUrl,
       },
       {
         icon: MessageCircle,
-        title: "WhatsApp Advisor",
-        description: "Get quick answers on technical tracks, curriculum, and enrollments.",
-        cta: "Start chat",
-        href: "https://wa.me/2349030910091",
+        title: "Chat with Support on WhatsApp",
+        description: `Need help? Chat with support on WhatsApp (${whatsappSupportNumber}) for quick answers on tracks and admissions.`,
+        cta: "Chat with support",
+        href: buildWhatsAppChatUrl(
+          whatsappSupportNumber,
+          "Hello SkillUp Support, I need help with SkillUp Digitech Academy.",
+        ),
+      },
+      {
+        icon: Phone,
+        title: "Call Support",
+        description: `Speak directly with our support team during office hours (${whatsappSupportNumber}).`,
+        cta: "Call now",
+        href: buildTelUrl(whatsappSupportNumber),
       },
       {
         icon: Mail,
@@ -152,15 +165,8 @@ export default function ContactPage() {
         cta: "Send email",
         href: "mailto:admissions@skillup-digitech.com.ng",
       },
-      {
-        icon: MapPin,
-        title: "Visit Campus",
-        description: "Explore our Enugu Learning Centre computer labs and practical facilities.",
-        cta: "Get directions",
-        href: "https://maps.google.com/?q=14+Garden+Avenue,+GRA,+Enugu,+Enugu+State,+Nigeria",
-      },
     ],
-    [],
+    [whatsappSupportNumber, whatsappChannelUrl],
   )
 
   const updateField = <T extends keyof ContactFormData>(field: T, value: ContactFormData[T]) => {

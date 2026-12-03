@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { SectionShell } from "@/components/skillup/section-shell"
+import { WhatsAppCommunityCard } from "@/components/skillup/whatsapp-community-card"
 import {
   PARTNER_CATEGORIES,
   PARTNERSHIP_MODELS,
@@ -217,6 +218,10 @@ export default function PartnerApplyPage() {
                   <li>Once approved, you will receive your Partner Portal access link and unique referral code.</li>
                 </ul>
               </div>
+              <WhatsAppCommunityCard
+                compact
+                description="Join our WhatsApp community and follow the SkillUp-Digitech channel for updates while your partner request is being reviewed, or chat with support if you need help."
+              />
               <div className="flex flex-wrap justify-center gap-3 pt-2">
                 <Button variant="cta" asChild>
                   <Link href="/partners">Back to Partnership Overview</Link>

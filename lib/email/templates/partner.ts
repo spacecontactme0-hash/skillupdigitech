@@ -4,7 +4,7 @@
  */
 
 import { getBrevoConfig } from "../client"
-import { renderEmailLayout, renderPrimaryButton } from "./base"
+import { renderEmailLayout, renderPrimaryButton, renderWhatsAppCommunitySection } from "./base"
 
 function escapeHtml(value: string): string {
   return value
@@ -20,10 +20,18 @@ export function renderPartnerApplicationReceivedEmail(params: {
   entityType: string
   partnerCategory: string
   requestedModels: string[]
+  whatsappSupportNumber?: string
+  whatsappChannelUrl?: string
 }) {
   const { appUrl, senderName } = getBrevoConfig()
   const safeName = escapeHtml(params.applicantName)
   const modelsText = params.requestedModels.map((m) => escapeHtml(m)).join(", ")
+  const community = renderWhatsAppCommunitySection({
+    contextNote:
+      "Join the SkillUp-Digitech WhatsApp group/channel and follow for updates while your partner application request is being reviewed.",
+    whatsappSupportNumber: params.whatsappSupportNumber,
+    whatsappChannelUrl: params.whatsappChannelUrl,
+  })
 
   const contentHtml = `
     <p style="margin-top: 0;">Hi ${safeName},</p>
@@ -36,6 +44,7 @@ export function renderPartnerApplicationReceivedEmail(params: {
     </div>
     <p>Please note that partner applications are reviewed manually by our partnerships team—submitting an application does not automatically activate a partner account.</p>
     <p>We will notify you by email once your application is reviewed or if additional details are needed.</p>
+    ${community.html}
     ${renderPrimaryButton("Explore SkillUp Programmes", `${appUrl}/partners`)}
   `
 
@@ -48,7 +57,7 @@ export function renderPartnerApplicationReceivedEmail(params: {
     contentHtml,
   })
 
-  const text = `Hi ${params.applicantName},\n\nThank you for applying to partner with ${senderName}.\nEntity Type: ${params.entityType}\nCategory: ${params.partnerCategory}\nModel(s): ${params.requestedModels.join(", ")}\n\nApplications are reviewed manually by our team. We will notify you once a decision is made.\n\n${appUrl}/partners`
+  const text = `Hi ${params.applicantName},\n\nThank you for applying to partner with ${senderName}.\nEntity Type: ${params.entityType}\nCategory: ${params.partnerCategory}\nModel(s): ${params.requestedModels.join(", ")}\n\nApplications are reviewed manually by our team. We will notify you once a decision is made.\n\n${community.text}\n\n${appUrl}/partners`
 
   return {
     subject: `${senderName} — Partner Application Received`,
@@ -62,11 +71,19 @@ export function renderPartnerApplicationApprovedEmail(params: {
   partnerCode: string
   referralLink: string
   setupPasswordUrl?: string
+  whatsappSupportNumber?: string
+  whatsappChannelUrl?: string
 }) {
   const { appUrl, senderName } = getBrevoConfig()
   const safeName = escapeHtml(params.applicantName)
   const safeCode = escapeHtml(params.partnerCode)
   const safeLink = escapeHtml(params.referralLink)
+  const community = renderWhatsAppCommunitySection({
+    contextNote:
+      "Join the SkillUp-Digitech WhatsApp group/channel and follow for partner updates while your KYC onboarding is reviewed.",
+    whatsappSupportNumber: params.whatsappSupportNumber,
+    whatsappChannelUrl: params.whatsappChannelUrl,
+  })
 
   const ctaUrl = params.setupPasswordUrl || `${appUrl}/login?redirect=/partner`
   const ctaLabel = params.setupPasswordUrl ? "Set Password & Open Partner Portal" : "Sign In to Partner Portal"
@@ -85,6 +102,7 @@ export function renderPartnerApplicationApprovedEmail(params: {
       <li style="margin-bottom: 6px;">Complete your mandatory partner orientation checklist and KYC verification inside <strong>/partner/onboarding</strong>.</li>
       <li>Once activation gates are complete, share your referral link to earn across our monthly marginal brackets (10% / 12.5% / 15%).</li>
     </ol>
+    ${community.html}
     ${renderPrimaryButton(ctaLabel, ctaUrl)}
   `
 
@@ -97,7 +115,7 @@ export function renderPartnerApplicationApprovedEmail(params: {
     contentHtml,
   })
 
-  const text = `Hi ${params.applicantName},\n\nYour SkillUp Digitech Partner application has been approved!\nPartner Code: ${params.partnerCode}\nDefault Referral Link: ${params.referralLink}\n\nNext step: ${ctaUrl}\n\nComplete your onboarding and KYC steps inside the Partner Portal to activate your referral links.`
+  const text = `Hi ${params.applicantName},\n\nYour SkillUp Digitech Partner application has been approved!\nPartner Code: ${params.partnerCode}\nDefault Referral Link: ${params.referralLink}\n\nNext step: ${ctaUrl}\n\nComplete your onboarding and KYC steps inside the Partner Portal to activate your referral links.\n\n${community.text}`
 
   return {
     subject: `Approved: Welcome to ${senderName} Partner Portal (${params.partnerCode})`,

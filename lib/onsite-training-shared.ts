@@ -44,7 +44,7 @@ export const DEFAULT_ONSITE_TRAINING_CONFIG: OnsiteTrainingConfig = {
   hours: 240,
   registrationFeeNgn: 120000,
   paymentProviderHint: "Paystack or Verified Bank Transfer",
-  supportPhone: "09030910091",
+  supportPhone: "08159108862",
   benefits: [
     "Dedicated lab desk with continuous generator and solar electricity",
     "High-speed enterprise fibre internet for coding labs and cloud deployments",

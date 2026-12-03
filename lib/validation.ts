@@ -272,5 +272,23 @@ export const adminSettingsSchema = z.object({
   certificateGeneration: z.boolean(),
   maintenanceMode: z.boolean(),
   homeIntroVideoUrl: z.string().trim().optional().default(""),
+  whatsappSupportNumber: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value && value.length > 0 ? value : "08159108862"))
+    .refine((value) => /^[+\d\s()-]{7,20}$/.test(value), {
+      message: "Please enter a valid WhatsApp support contact number",
+    }),
+  whatsappChannelUrl: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) =>
+      value && value.length > 0 ? value : "https://whatsapp.com/channel/0029VbEIQmJ5Ui2awXZZ9y0T",
+    )
+    .refine((value) => /^https?:\/\/.+/i.test(value), {
+      message: "Please enter a valid WhatsApp channel URL",
+    }),
 })
 

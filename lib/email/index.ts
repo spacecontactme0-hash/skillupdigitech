@@ -13,6 +13,7 @@ export * from "./service"
 export * from "./notifications"
 export * from "./idempotency"
 
+import { getAdminSettings } from "@/lib/admin-settings"
 import { sendTransactionalEmail } from "./service"
 import {
   claimNotificationDispatch,
@@ -108,12 +109,28 @@ async function dispatchWithOptionalIdempotency(options: {
   }
 }
 
+async function resolveWhatsAppEmailSettings() {
+  try {
+    const settings = await getAdminSettings()
+    return {
+      whatsappSupportNumber: settings.whatsappSupportNumber,
+      whatsappChannelUrl: settings.whatsappChannelUrl,
+    }
+  } catch {
+    return {}
+  }
+}
+
 /**
  * Sends a single-use OTP verification code to a user during registration or resend.
  * Does NOT suppress legitimate new OTP requests.
  */
 export async function sendOtpEmail(params: OtpEmailParams) {
-  const { subject, html, text } = renderVerificationEmail(params)
+  const communitySettings = await resolveWhatsAppEmailSettings()
+  const { subject, html, text } = renderVerificationEmail({
+    ...params,
+    ...communitySettings,
+  })
   return sendTransactionalEmail({
     to: { email: params.to, name: params.name },
     subject,
@@ -128,7 +145,12 @@ export async function sendOtpEmail(params: OtpEmailParams) {
  * Supports durable idempotency via params.idempotencyKey (e.g. welcome:userId:role).
  */
 export async function sendWelcomeEmail(params: WelcomeEmailParams) {
-  const { subject, html, text } = renderWelcomeEmail({ name: params.name, role: params.role })
+  const communitySettings = await resolveWhatsAppEmailSettings()
+  const { subject, html, text } = renderWelcomeEmail({
+    name: params.name,
+    role: params.role,
+    ...communitySettings,
+  })
   return dispatchWithOptionalIdempotency({
     idempotencyKey: params.idempotencyKey,
     notificationType: "welcome",

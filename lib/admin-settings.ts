@@ -1,19 +1,14 @@
+import type { z } from "zod"
 import { adminSettingsSchema } from "@/lib/validation"
+import {
+  DEFAULT_WHATSAPP_CHANNEL_URL,
+  DEFAULT_WHATSAPP_SUPPORT_NUMBER,
+} from "@/lib/community-config"
 import { isPostgresBackend } from "@/lib/db"
 import { getPostgresDatabase } from "@/lib/postgres-db"
 
-export type AdminSettings = {
-  siteName: string
-  siteDescription: string
-  contactEmail: string
-  supportEmail: string
-  emailNotifications: boolean
-  courseApproval: boolean
-  autoEnrollment: boolean
-  certificateGeneration: boolean
-  maintenanceMode: boolean
-  homeIntroVideoUrl: string
-}
+export type AdminSettings = z.infer<typeof adminSettingsSchema>
+export type AdminSettingsInput = z.input<typeof adminSettingsSchema>
 
 const SETTINGS_DOC_ID = "admin_settings"
 
@@ -28,6 +23,8 @@ const DEFAULT_ADMIN_SETTINGS: AdminSettings = {
   certificateGeneration: true,
   maintenanceMode: false,
   homeIntroVideoUrl: "",
+  whatsappSupportNumber: DEFAULT_WHATSAPP_SUPPORT_NUMBER,
+  whatsappChannelUrl: DEFAULT_WHATSAPP_CHANNEL_URL,
 }
 
 type GlobalSettings = typeof globalThis & {
@@ -70,7 +67,7 @@ export async function getAdminSettings(): Promise<AdminSettings> {
   return globalWithSettings._adminSettingsCache
 }
 
-export async function updateAdminSettings(nextSettings: AdminSettings): Promise<AdminSettings> {
+export async function updateAdminSettings(nextSettings: AdminSettingsInput): Promise<AdminSettings> {
   const parsed = adminSettingsSchema.parse(nextSettings)
   globalWithSettings._adminSettingsCache = parsed
 

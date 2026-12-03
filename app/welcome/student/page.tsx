@@ -30,6 +30,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { MotifLoadingState } from "@/components/brand/motifs"
+import { WhatsAppCommunityCard } from "@/components/skillup/whatsapp-community-card"
 import { useToast } from "@/hooks/use-toast"
 import { getRoleHomePath } from "@/lib/role-routing"
 import { useAuthStore, useCartStore, usePreferencesStore } from "@/lib/store"
@@ -859,8 +860,14 @@ export default function StudentWelcomePage() {
         </div>
       ) : null}
 
+      <WhatsAppCommunityCard
+        compact
+        className="mt-6"
+        description="Follow the SkillUp-Digitech channel on WhatsApp for cohort announcements and onboarding updates, or chat with support if you need help."
+      />
+
       {/* Navigation & Completion Controls */}
-      <div className="mt-8 flex flex-col gap-3 border-t border-border/70 pt-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-6 flex flex-col gap-3 border-t border-border/70 pt-6 sm:flex-row sm:items-center sm:justify-between">
         <Button type="button" variant="outline" onClick={handleBack} disabled={currentStep === 0 || saving}>
           <ArrowLeft className="h-4 w-4" />
           Back

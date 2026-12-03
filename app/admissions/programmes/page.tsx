@@ -42,6 +42,7 @@ import {
 } from "@/components/ui/dialog"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { ConnectedThinkingMotif, GrowthPathMotif, DigitalGridMotif, MotifLoadingState } from "@/components/brand/motifs"
+import { WhatsAppCommunityCard } from "@/components/skillup/whatsapp-community-card"
 import { useAuthStore } from "@/lib/store"
 import { useToast } from "@/hooks/use-toast"
 
@@ -1230,6 +1231,11 @@ function AdmissionsProgrammesContent() {
               <strong>Next Steps:</strong> {acknowledgedApp?.nextSteps}
             </div>
           </div>
+
+          <WhatsAppCommunityCard
+            compact
+            description="Join our WhatsApp community and follow for updates while your request is being reviewed, or chat with support if you need help."
+          />
 
           <DialogFooter className="sm:justify-center pt-2">
             <Button variant="cta" onClick={() => router.push("/")} className="w-full h-11 font-bold">

@@ -3,6 +3,11 @@
  * Domain: skillup-digitech.com.ng
  */
 
+import {
+  buildWhatsAppChatUrl,
+  resolveWhatsAppChannelUrl,
+  resolveWhatsAppSupportNumber,
+} from "@/lib/community-config"
 import { getBrevoConfig } from "../client"
 
 export interface EmailLayoutOptions {
@@ -161,5 +166,47 @@ export function renderPrimaryButton(text: string, url: string): string {
       </a>
     </div>
   `
+}
+
+export function renderWhatsAppCommunitySection(options?: {
+  contextNote?: string
+  whatsappSupportNumber?: string
+  whatsappChannelUrl?: string
+}): { html: string; text: string } {
+  const supportNumber = resolveWhatsAppSupportNumber(options?.whatsappSupportNumber)
+  const channelUrl = resolveWhatsAppChannelUrl(options?.whatsappChannelUrl)
+  const supportChatUrl = buildWhatsAppChatUrl(
+    supportNumber,
+    "Hello SkillUp Support, I need help with my onboarding.",
+  )
+  const note =
+    options?.contextNote ||
+    "Join the SkillUp-Digitech WhatsApp community and follow our channel for updates while your request is being reviewed."
+
+  const html = `
+    <div style="background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 18px 20px; margin: 24px 0;">
+      <p style="margin: 0 0 8px 0; font-size: 14px; font-weight: 700; color: #065f46;">
+        Join Our Community &amp; Stay Updated on WhatsApp
+      </p>
+      <p style="margin: 0 0 14px 0; font-size: 13px; color: #064e3b; line-height: 1.5;">
+        ${note}
+      </p>
+      <div style="margin-bottom: 8px;">
+        <a href="${channelUrl}" target="_blank" style="display: inline-block; background-color: #0A5C4A; color: #ffffff; font-size: 13px; font-weight: 600; text-decoration: none; padding: 10px 18px; border-radius: 8px; margin-right: 8px; margin-bottom: 8px;">
+          Join Our Community (WhatsApp Channel) &rarr;
+        </a>
+        <a href="${supportChatUrl}" target="_blank" style="display: inline-block; background-color: #ffffff; color: #231651; border: 1px solid #cbd5e1; font-size: 13px; font-weight: 600; text-decoration: none; padding: 10px 18px; border-radius: 8px; margin-bottom: 8px;">
+          Need help? Chat with support (${supportNumber})
+        </a>
+      </div>
+      <p style="margin: 0; font-size: 12px; color: #047857;">
+        Follow the SkillUp-Digitech channel on WhatsApp: <a href="${channelUrl}" target="_blank" style="color: #065f46; text-decoration: underline;">${channelUrl}</a>
+      </p>
+    </div>
+  `
+
+  const text = `Join Our Community & Stay Updated on WhatsApp:\n${note}\nFollow the SkillUp-Digitech channel on WhatsApp: ${channelUrl}\nNeed help? Chat with support on WhatsApp (${supportNumber}): ${supportChatUrl}`
+
+  return { html, text }
 }
 

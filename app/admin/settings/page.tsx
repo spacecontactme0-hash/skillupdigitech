@@ -7,10 +7,15 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
-import { Save, Bell, Mail, Shield, Video } from "lucide-react"
+import { Save, Bell, Mail, Shield, Video, MessageCircle } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useAuthStore } from "@/lib/store"
 import { getAcademyName, DEFAULT_ACADEMY_DESCRIPTION } from "@/lib/brand-config"
+import {
+  buildWhatsAppChatUrl,
+  DEFAULT_WHATSAPP_CHANNEL_URL,
+  DEFAULT_WHATSAPP_SUPPORT_NUMBER,
+} from "@/lib/community-config"
 
 type AdminSettings = {
   siteName: string
@@ -23,19 +28,23 @@ type AdminSettings = {
   certificateGeneration: boolean
   maintenanceMode: boolean
   homeIntroVideoUrl: string
+  whatsappSupportNumber: string
+  whatsappChannelUrl: string
 }
 
 const DEFAULT_SETTINGS: AdminSettings = {
   siteName: getAcademyName(),
   siteDescription: DEFAULT_ACADEMY_DESCRIPTION,
-  contactEmail: "admissions@skillupdigitech.com",
-  supportEmail: "support@skillupdigitech.com",
+  contactEmail: "admissions@skillup-digitech.com.ng",
+  supportEmail: "support@skillup-digitech.com.ng",
   emailNotifications: true,
   courseApproval: true,
   autoEnrollment: true,
   certificateGeneration: true,
   maintenanceMode: false,
   homeIntroVideoUrl: "",
+  whatsappSupportNumber: DEFAULT_WHATSAPP_SUPPORT_NUMBER,
+  whatsappChannelUrl: DEFAULT_WHATSAPP_CHANNEL_URL,
 }
 
 export default function AdminSettingsPage() {
@@ -57,7 +66,14 @@ export default function AdminSettingsPage() {
         if (!res.ok || !data.settings) {
           throw new Error(data.error || "Failed to load settings")
         }
-        setSettings(data.settings)
+        setSettings({
+          ...DEFAULT_SETTINGS,
+          ...data.settings,
+          whatsappSupportNumber:
+            data.settings.whatsappSupportNumber || DEFAULT_WHATSAPP_SUPPORT_NUMBER,
+          whatsappChannelUrl:
+            data.settings.whatsappChannelUrl || DEFAULT_WHATSAPP_CHANNEL_URL,
+        })
       } catch (error: any) {
         toast({
           title: "Settings load failed",
@@ -240,6 +256,46 @@ export default function AdminSettingsPage() {
                 checked={settings.certificateGeneration}
                 onCheckedChange={(checked) => setSettings({ ...settings, certificateGeneration: checked })}
               />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <MessageCircle className="h-5 w-5" />
+              WhatsApp Support &amp; Community
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="whatsappSupportNumber">WhatsApp Support Contact Number</Label>
+              <Input
+                id="whatsappSupportNumber"
+                type="tel"
+                value={settings.whatsappSupportNumber}
+                onChange={(e) => setSettings({ ...settings, whatsappSupportNumber: e.target.value })}
+                placeholder="e.g. 08159108862"
+              />
+              <p className="text-sm text-muted-foreground">
+                This number powers the &ldquo;Need help? Chat with support on WhatsApp&rdquo; and phone support links across the site and onboarding emails. Active chat link:{" "}
+                <span className="font-mono text-xs text-foreground">
+                  {buildWhatsAppChatUrl(settings.whatsappSupportNumber)}
+                </span>
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="whatsappChannelUrl">WhatsApp Community Channel URL</Label>
+              <Input
+                id="whatsappChannelUrl"
+                type="url"
+                value={settings.whatsappChannelUrl}
+                onChange={(e) => setSettings({ ...settings, whatsappChannelUrl: e.target.value })}
+                placeholder={DEFAULT_WHATSAPP_CHANNEL_URL}
+              />
+              <p className="text-sm text-muted-foreground">
+                Used for all &ldquo;Join Our Community&rdquo; / SkillUp-Digitech WhatsApp channel links shown after registration and in onboarding emails.
+              </p>
             </div>
           </CardContent>
         </Card>

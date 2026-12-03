@@ -105,11 +105,21 @@ export async function notifyPartnerApplicationSubmitted(input: {
   city: string
   state: string
 }) {
+  let communitySettings: { whatsappSupportNumber?: string; whatsappChannelUrl?: string } = {}
+  try {
+    const settings = await getAdminSettings()
+    communitySettings = {
+      whatsappSupportNumber: settings.whatsappSupportNumber,
+      whatsappChannelUrl: settings.whatsappChannelUrl,
+    }
+  } catch {}
+
   const applicantMsg = renderPartnerApplicationReceivedEmail({
     applicantName: input.applicantName,
     entityType: input.entityType,
     partnerCategory: input.partnerCategory,
     requestedModels: input.requestedModels,
+    ...communitySettings,
   })
 
   await dispatchIdempotentPartnerEmail({
@@ -149,11 +159,21 @@ export async function notifyPartnerApplicationApproved(input: {
   referralLink: string
   setupPasswordUrl?: string
 }) {
+  let communitySettings: { whatsappSupportNumber?: string; whatsappChannelUrl?: string } = {}
+  try {
+    const settings = await getAdminSettings()
+    communitySettings = {
+      whatsappSupportNumber: settings.whatsappSupportNumber,
+      whatsappChannelUrl: settings.whatsappChannelUrl,
+    }
+  } catch {}
+
   const msg = renderPartnerApplicationApprovedEmail({
     applicantName: input.applicantName,
     partnerCode: input.partnerCode,
     referralLink: input.referralLink,
     setupPasswordUrl: input.setupPasswordUrl,
+    ...communitySettings,
   })
 
   // Never store setupPasswordUrl or token in notification metadata

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { WhatsAppCommunityCard } from "@/components/skillup/whatsapp-community-card"
 import { useToast } from "@/hooks/use-toast"
 import { trackOnboardingEvent } from "@/lib/onboarding-analytics"
 import {
@@ -347,6 +348,12 @@ export default function VerifyOtpClient() {
             {resending ? "Sending..." : "Resend Code"}
           </Button>
         </div>
+
+        <WhatsAppCommunityCard
+          compact
+          title="Join Our Community on WhatsApp"
+          description="Your verification email has been sent! Follow the SkillUp-Digitech channel on WhatsApp for updates while you get started, or chat with support if you need help."
+        />
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5 font-medium text-[#0A5C4A]">
